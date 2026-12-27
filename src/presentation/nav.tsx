@@ -31,6 +31,7 @@ export function Nav({ name }: { name: string }) {
   return (
     <nav aria-label="Разделы">
       <Link href="/#top">
+        <img src="/logo.svg" alt="" width={44} height={44} />
         {name}
       </Link>
       {SECTIONS.map(({ id, label }) => (
