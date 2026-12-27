@@ -3,7 +3,7 @@ import type { Show } from "@/domain/portfolio";
 import { locate, TURN, type ShowPlan } from "@/domain/show";
 import { clamp, eager, Follower, mix, outExpo, soft } from "./easing";
 import { createPhone, createStudio, createTexture, PHONE_HEIGHT } from "./model";
-import { calm, leopardScreen, projectScreen } from "./screens";
+import { calm, leopardScreen, pictureOf, projectScreen } from "./screens";
 
 const LIGHT = { base: "#2aa9ff", glow: "#9fe0ff" };
 const DISTANCE = 9;
@@ -24,7 +24,7 @@ async function fetchFirstPictures(stages: (Show | undefined)[]) {
     const src = show?.beats[0].src;
     if (!src || src.endsWith(".mp4")) continue;
     await calm();
-    await Object.assign(new Image(), { fetchPriority: "low", src }).decode().catch(() => {});
+    await pictureOf(src).decode().catch(() => {});
   }
 }
 

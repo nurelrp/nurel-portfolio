@@ -32,6 +32,14 @@ LOGO.catch(() => {});
 /** Waits for a moment when the browser has nothing else to do. */
 export const calm = () => new Promise<void>((done) => ("requestIdleCallback" in window ? requestIdleCallback(() => done(), { timeout: 1500 }) : setTimeout(done, 200)));
 
+const pictures = new Map<string, HTMLImageElement>();
+/** Loads a picture once and keeps it, so the phone can show it at any moment. */
+export function pictureOf(src: string) {
+  let image = pictures.get(src);
+  if (!image) pictures.set(src, (image = Object.assign(new Image(), { src })));
+  return image;
+}
+
 /** The leopard: its eyes follow the pointer and blink. */
 export function leopardScreen(canvas: HTMLCanvasElement, still: boolean, power: () => number): Screen {
   const g = canvas.getContext("2d")!;
@@ -138,7 +146,7 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
       for (const { src } of beats) {
         if (media.has(src)) continue;
         if (src.endsWith(".mp4")) media.set(src, Object.assign(document.createElement("video"), { src, muted: true, loop: true, playsInline: true, preload: "auto" }));
-        else media.set(src, Object.assign(new Image(), { src }));
+        else media.set(src, pictureOf(src));
       }
     },
     play() {
@@ -151,10 +159,12 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
     draw(_time, beat) {
       const index = Math.min(beats.length - 1, Math.floor(beat));
       const slide = soft(clamp((beat - index - 0.15) / 0.7));
-      const now = media.get(beats[index].src);
+      const wanted = media.get(beats[index].src);
+      // Until a video is loaded, another picture of the project stands in for it.
+      const now = wanted && ready(wanted) ? wanted : [...media.values()].find(ready);
       const next = beats[index + 1] && media.get(beats[index + 1].src);
-      if (!now || !ready(now) || (slide > 0 && next && !ready(next))) return false;
-      const key = [index, slide, isVideo(now) ? now.currentTime : 0].join();
+      if (!now || (slide > 0 && next && !ready(next))) return false;
+      const key = [index, now === wanted, slide, isVideo(now) ? now.currentTime : 0].join();
       if (key === drawn) return false;
       drawn = key;
       g.save();
