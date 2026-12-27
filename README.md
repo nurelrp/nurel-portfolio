@@ -21,6 +21,6 @@ npm run dev
 npm test
 ```
 
-Telegram: скопируй `.env.example` в `.env.local`, впиши `TELEGRAM_BOT_TOKEN` от @BotFather,
-нажми у бота «Старт», запусти `npm run telegram` и перезапусти сайт.
+Telegram: скопируй `.env.example` в `.env.local`, нажми у бота «Старт»,
+скопируй сообщение @BotFather с ключом, запусти `npm run telegram:key` и перезапусти сайт.
 Таблица создаётся файлом из `supabase/migrations`.
