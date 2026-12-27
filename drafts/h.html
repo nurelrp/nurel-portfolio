@@ -102,7 +102,7 @@ h1 span{display:block}
 <dl>
 <dt>Обо мне</dt><dd>Мне 16 лет, я начинающий разработчик. Место для рассказа: из какого я города и чем занимаюсь сейчас.</dd>
 <dt>Специальность</dt><dd>Место для специальности: как называется, что изучаю, кем хочу работать.</dd>
-<dt>Интересы</dt><dd>Место для интересов: что увлекает в работе и в свободное время.</dd>
+<dt>Интересы</dt><dd>Мне нравится моя работа. Особенно люблю писать мобильные приложения, делать дизайн и игры.</dd>
 <dt>Навыки</dt><dd>Место для навыков: что умею сам, а что делаю вместе с ИИ.</dd>
 <dt>Опыт</dt><dd>Место для опыта: где работал, какая была роль, даты.</dd>
 <dt>Учёба и курсы</dt><dd>Место для учёбы: где учусь, на кого, какие курсы прошёл.</dd>
@@ -169,6 +169,7 @@ function initScene(map){
   addEventListener('scroll', () => { if (innerWidth <= 760 && scrollY < innerHeight) { tx = Math.min(1, scrollY / innerHeight * 2.4); wake(); } }, {passive:true});
   new ResizeObserver(() => { size(); render(); }).observe(hero);
   size(); render(); face.style.opacity = 0; wake();
+  setTimeout(() => { if (t < 1) render(true); }, 3200); // slow device: never leave the portrait in the dark
 }
 const map = new Image(); map.src = '%MAP%';
 Promise.all([face.decode(), map.decode()]).then(() => initScene(map)).catch(e => console.error(e));
