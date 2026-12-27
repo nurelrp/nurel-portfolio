@@ -1,10 +1,13 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Project } from "@/domain/portfolio";
 
-export function ProjectCard({ project, eager }: { project: Project; eager: boolean }) {
-  const { id, title, summary, tech, active, url, androidUrl } = project;
+type Props = { project: Project; tone: number; eager: boolean };
+
+export function ProjectCard({ project, tone, eager }: Props) {
+  const { id, title, summary, tech, active, url } = project;
   return (
-    <article className="card">
+    <article className={`card tone-${tone}`}>
       <Image
         src={`/projects/${id}.webp`}
         alt={`${title}: снимок экрана`}
@@ -19,18 +22,17 @@ export function ProjectCard({ project, eager }: { project: Project; eager: boole
         </h3>
         <p>{summary}</p>
         <p className="tech">{tech.join(", ")}</p>
-        {url && (
-          <div className="go">
-            <a href={url} target="_blank" rel="noopener" aria-label={`Открыть ${title}`}>
+        <div className="go">
+          {/* Stretched over the whole card in CSS. */}
+          <Link className="more" href={`/projects/${id}`} aria-label={`Подробнее: ${title}`}>
+            Подробнее
+          </Link>
+          {url && (
+            <a className="alt" href={url} target="_blank" rel="noopener" aria-label={`Открыть ${title}`}>
               Открыть
             </a>
-            {androidUrl && (
-              <a className="alt" href={androidUrl} target="_blank" rel="noopener" aria-label={`Для Android: скачать ${title}`}>
-                Для Android
-              </a>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </article>
   );

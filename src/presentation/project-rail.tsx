@@ -6,6 +6,9 @@ import { ProjectCard } from "./project-card";
 
 const GLIDE_MS = 1100;
 
+/** Survives a visit to a project page, so the visitor returns to the same card. */
+let lastSeen = 0;
+
 /** Cards sit on a curve; the one in the centre faces the viewer. */
 export function ProjectRail({ projects }: { projects: Project[] }) {
   const rail = useRef<HTMLDivElement>(null);
@@ -30,8 +33,13 @@ export function ProjectRail({ projects }: { projects: Project[] }) {
           nearest = index;
         }
       });
+      lastSeen = nearest;
       setCurrent(nearest);
     };
+    if (lastSeen > 0) {
+      const left = centre(element, slots(element)[lastSeen]) - element.clientWidth / 2;
+      element.scrollTo({ left, behavior: "instant" });
+    }
     bend();
     element.addEventListener("scroll", bend, { passive: true });
     addEventListener("resize", bend);
@@ -78,7 +86,7 @@ export function ProjectRail({ projects }: { projects: Project[] }) {
       <div className="rail" ref={rail} tabIndex={0} role="region" aria-label="Лента проектов" onKeyDown={onKeyDown}>
         {projects.map((project, index) => (
           <div className="slot" key={project.id}>
-            <ProjectCard project={project} eager={index === 0} />
+            <ProjectCard project={project} tone={index % 3} eager={index === 0} />
           </div>
         ))}
       </div>

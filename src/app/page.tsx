@@ -1,23 +1,20 @@
-import { profile, projects } from "@/infrastructure/content";
+import { profile } from "@/infrastructure/profile";
+import { projects } from "@/infrastructure/projects";
 import { ContactForm } from "@/presentation/contact-form";
 import { Hero } from "@/presentation/hero";
+import { Nav } from "@/presentation/nav";
 import { ProjectRail } from "@/presentation/project-rail";
 import { sendContactForm } from "./actions";
 
 export default function Page() {
   return (
     <>
-      <nav aria-label="Разделы">
-        <a href="#top">{profile.firstName}</a>
-        <a href="#work">Проекты</a>
-        <a href="#cv">CV</a>
-        <a href="#msg">Написать</a>
-      </nav>
+      <Nav name={profile.firstName} />
       <main>
         <Hero profile={profile} />
         <section id="work">
           <h2>Проекты</h2>
-          <p className="lead">Мои личные проекты. Первые четыре развиваю сейчас.</p>
+          <p className="lead">Мои личные проекты. Первые четыре развиваю сейчас. Нажмите на карточку, чтобы узнать больше.</p>
           <ProjectRail projects={projects} />
         </section>
         <section id="cv">

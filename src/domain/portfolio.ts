@@ -1,3 +1,5 @@
+export type Shot = { src: string; caption: string; width: number; height: number };
+
 export type Project = {
   id: string;
   title: string;
@@ -6,6 +8,9 @@ export type Project = {
   active?: boolean;
   url?: string;
   androidUrl?: string;
+  features: { title: string; text: string }[];
+  shots: Shot[];
+  video?: string;
 };
 
 export type ResumeEntry = { title: string; text: string };
