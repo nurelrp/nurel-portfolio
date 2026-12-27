@@ -24,3 +24,6 @@ npm test
 Telegram: скопируй `.env.example` в `.env.local`, нажми у бота «Старт»,
 запусти `PODKLYUCHIT-BOTA.bat`, скопируй ключ у @BotFather и перезапусти сайт.
 Таблица создаётся файлом из `supabase/migrations`.
+
+Сколько заявок в сутки присылать: `npm run limit 10`, потом перезапусти сайт. Остальным посетителям сайт предложит WhatsApp.
+На Vercel это переменная `MESSAGES_PER_DAY`. Там нужен Supabase: без него каждая копия сервера считает заявки отдельно.

@@ -1,5 +1,5 @@
 import "server-only";
-import { sendMessage } from "@/application/send-message";
+import { parseDailyLimit, sendMessage } from "@/application/send-message";
 import type { MessageInput } from "@/domain/message";
 import { memoryMessageRepository } from "@/infrastructure/memory-message-repository";
 import { notifyEverywhere } from "@/infrastructure/notify-everywhere";
@@ -23,4 +23,5 @@ export const submitMessage = (input: MessageInput) =>
       reportError,
     ),
     reportError,
+    dailyLimit: parseDailyLimit(process.env.MESSAGES_PER_DAY),
   });

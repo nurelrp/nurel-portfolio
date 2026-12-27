@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { chatLink, parseMessage } from "../domain/message";
-import { HOURLY_LIMIT, sendMessage } from "./send-message";
+import { DEFAULT_DAILY_LIMIT, HOURLY_LIMIT, parseDailyLimit, sendMessage } from "./send-message";
 
 const valid = { kind: "Сайт", name: " Айбек ", contact: "+996 700 000 000", text: "Нужен сайт для кофейни." };
 
 function setup(recent = 0) {
   return {
-    repository: { save: vi.fn(async () => {}), countSince: vi.fn(async () => recent) },
+    repository: { save: vi.fn(async () => {}), countSince: vi.fn(async (_date: Date) => recent) },
     notifier: { notify: vi.fn(async () => {}) },
     reportError: vi.fn(),
     now: () => new Date("2026-01-01T12:00:00Z"),
@@ -38,6 +38,14 @@ describe("sendMessage", () => {
     expect(deps.notifier.notify).not.toHaveBeenCalled();
   });
 
+  it.each([[3, 2, "sent"], [3, 3, "busy"], [0, 0, "busy"]])("with a limit of %i a day and %i already sent answers %s", async (dailyLimit, today, status) => {
+    const deps = setup();
+    // All of today's messages came earlier than the last hour.
+    deps.repository.countSince.mockImplementation(async (date) => (date.getTime() === Date.parse("2025-12-31T12:00:00Z") ? today : 0));
+    expect((await sendMessage(valid, { ...deps, dailyLimit })).status).toBe(status);
+    expect(deps.notifier.notify).toHaveBeenCalledTimes(status === "sent" ? 1 : 0);
+  });
+
   it("still notifies when the storage is down", async () => {
     const deps = setup();
     deps.repository.countSince.mockRejectedValue(new Error("db"));
@@ -52,6 +60,11 @@ describe("sendMessage", () => {
     await expect(sendMessage(valid, deps)).rejects.toThrow("telegram");
   });
 });
+
+it.each([["10", 10], [" 7 ", 7], ["0", 0], ["", DEFAULT_DAILY_LIMIT], [undefined, DEFAULT_DAILY_LIMIT], ["много", DEFAULT_DAILY_LIMIT], ["-5", DEFAULT_DAILY_LIMIT]])(
+  "reads the daily limit %j as %i",
+  (value, limit) => expect(parseDailyLimit(value)).toBe(limit),
+);
 
 it("puts the whole message into the chat link", () => {
   const { message } = parseMessage({ ...valid, text: "Сайт & форма?\nСрочно #1" });
