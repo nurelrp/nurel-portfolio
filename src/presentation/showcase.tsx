@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Profile, Project } from "@/domain/portfolio";
 import { anchorOf, planShow } from "@/domain/show";
+import { PLAIN } from "./plain";
 
 type Props = { profile: Profile; projects: Project[] };
 
 /** Letters that decide how large the title can be: capitals are wider. */
 const widest = (title: string) => Math.max(...title.split(" ").map((word) => word.length * (word === word.toUpperCase() ? 1.2 : 1)));
+
+type StartPhone = typeof import("./phone/scene").startPhone;
+let startPhone: StartPhone | undefined;
 
 /** The first page: a 3D phone turns while scrolling and shows one project after another. */
 export function Showcase({ profile, projects }: Props) {
@@ -16,16 +20,22 @@ export function Showcase({ profile, projects }: Props) {
   const plan = planShow([0, ...projects.map(({ show }) => show.beats.length), 0]);
   const at = (stage: number) => `calc(${anchorOf(plan, stage)} * 100lvh)`;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = root.current;
-    if (!element) return;
+    if (!element || PLAIN) return;
     let stop: (() => void) | undefined;
     let gone = false;
-    import("./phone/scene")
-      .then(({ startPhone }) => {
-        if (!gone) stop = startPhone(element, projects.map(({ show }) => show), planShow([0, ...projects.map(({ show }) => show.beats.length), 0]));
-      })
-      .catch(() => element.setAttribute("data-flat", "")); // no WebGL: a plain list of projects instead
+    const start = (run: StartPhone) => {
+      if (gone) return;
+      try {
+        stop = run(element, projects.map(({ show }) => show), planShow([0, ...projects.map(({ show }) => show.beats.length), 0]));
+      } catch {
+        element.setAttribute("data-flat", ""); // no WebGL: a plain list of projects instead
+      }
+    };
+    // Back from a project: the phone is there at once.
+    if (startPhone) start(startPhone);
+    else import("./phone/scene").then((scene) => start((startPhone = scene.startPhone))).catch(() => element.setAttribute("data-flat", ""));
     return () => {
       gone = true;
       stop?.();
@@ -33,7 +43,7 @@ export function Showcase({ profile, projects }: Props) {
   }, [projects]);
 
   return (
-    <header ref={root} className="show" id="top" style={{ height: `calc(${plan.total + 1} * 100lvh)` }}>
+    <header ref={root} className="show" id="top" data-flat={PLAIN ? "" : undefined} style={{ height: `calc(${plan.total + 1} * 100lvh)` }}>
       <div className="show-area" id="work" style={{ top: at(1), bottom: "150lvh" }} />
       {projects.map(({ id }, index) => (
         <span key={id} className="show-anchor" id={`show-${id}`} style={{ top: at(index + 1) }} />
@@ -72,7 +82,7 @@ export function Showcase({ profile, projects }: Props) {
               <div className="btns"><a className="btn" href="#msg">Написать</a></div>
             </div>
           </div>
-          <canvas aria-hidden="true" />
+          <div className="show-phone" aria-hidden="true" />
           <ul className="show-list">
             {projects.map(({ id, title, show }) => (
               <li key={id}><a href={`#show-${id}`}>{show.label ?? title}</a></li>

@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import type { Show } from "@/domain/portfolio";
-import { locate, type ShowPlan } from "@/domain/show";
-import { clamp, Follower, mix, outExpo, soft } from "./easing";
+import { locate, TURN, type ShowPlan } from "@/domain/show";
+import { clamp, eager, Follower, mix, outExpo, soft } from "./easing";
 import { createPhone, createStudio, createTexture, PHONE_HEIGHT } from "./model";
-import { leopardScreen, projectScreen } from "./screens";
+import { calm, leopardScreen, projectScreen } from "./screens";
 
 const LIGHT = { base: "#a9daf4", glow: "#e6f5fd" };
 const DISTANCE = 9;
@@ -11,20 +11,15 @@ const FOV = 26;
 /** Height of the world that fits on the screen. */
 const VIEW = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
+/** The phone keeps turning a little while the screens of one project change. */
+const SWAY = 0.17;
+
 type Pose = { x: number; y: number; size: number; turnX: number; turnY: number; turnZ: number };
 
-/** Runs the phone inside `.show`. Returns a function that stops it. Throws when the device has no WebGL. */
-export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): () => void {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const stages: (Show | undefined)[] = [undefined, ...shows, undefined];
-  const last = stages.length - 1;
-  const box = root.querySelector<HTMLElement>(".show-view")!;
-  const scenes = [...box.querySelectorAll<HTMLElement>(".scene")];
-  const list = box.querySelector<HTMLElement>(".show-list")!;
-  const links = [...list.querySelectorAll("a")];
-  const names = [...box.querySelectorAll<HTMLElement>(".intro h1 span")];
-
-  const renderer = new THREE.WebGLRenderer({ canvas: box.querySelector("canvas")!, alpha: true, antialias: true });
+/** Building the scene takes a third of a second, so it is built once and moves from page to page. */
+function buildStage(stages: (Show | undefined)[], still: boolean) {
+  const canvas = document.createElement("canvas");
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const world = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
@@ -37,17 +32,46 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   const { phone, display } = createPhone();
   world.add(phone, ...lights);
 
-  let opened = still ? 1 : 0;
-  let power = opened;
-  const colors = stages.map((show) => ({ base: new THREE.Color((show ?? LIGHT).base), glow: new THREE.Color((show ?? LIGHT).glow) }));
-  const canvas = () => document.createElement("canvas");
-  const first = canvas();
-  const leopard = { map: createTexture(first), screen: leopardScreen(first, still, () => power) };
+  /** `opened`: how far the first flight of the phone is; `power`: brightness of its screen. */
+  const state = { opened: still ? 1 : 0, power: still ? 1 : 0 };
+  const own = () => document.createElement("canvas");
+  const first = own();
+  const leopard = { map: createTexture(first), screen: leopardScreen(first, still, () => state.power) };
   const screens = stages.map((show) => {
     if (!show) return leopard;
-    const own = canvas();
-    return { map: createTexture(own), screen: projectScreen(own, show, still) };
+    const picture = own();
+    return { map: createTexture(picture), screen: projectScreen(picture, show, still) };
   });
+  display.map = leopard.map;
+
+  /** Prepares a screen before it is needed. */
+  async function warm(index: number) {
+    const item = screens[index];
+    if (!item || item === leopard || ready.has(index)) return;
+    ready.add(index);
+    await item.screen.warm();
+    await calm();
+    renderer.initTexture(item.map);
+  }
+  const ready = new Set<number>();
+  return { canvas, renderer, world, camera, lights, phone, display, state, screens, warm };
+}
+let stageOnce: ReturnType<typeof buildStage> | undefined;
+
+/** Runs the phone inside `.show`. Returns a function that stops it. Throws when the device has no WebGL. */
+export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): () => void {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stages: (Show | undefined)[] = [undefined, ...shows, undefined];
+  const last = stages.length - 1;
+  const box = root.querySelector<HTMLElement>(".show-view")!;
+  const scenes = [...box.querySelectorAll<HTMLElement>(".scene")];
+  const list = box.querySelector<HTMLElement>(".show-list")!;
+  const links = [...list.querySelectorAll("a")];
+  const names = [...box.querySelectorAll<HTMLElement>(".intro h1 span")];
+  const colors = stages.map((show) => ({ base: new THREE.Color((show ?? LIGHT).base), glow: new THREE.Color((show ?? LIGHT).glow) }));
+
+  const { canvas, renderer, world, camera, lights, phone, display, state, screens, warm } = (stageOnce ??= buildStage(stages, still));
+  box.querySelector(".show-phone")!.append(canvas);
 
   let unit = 1, narrow = false, top = 0;
   function resize() {
@@ -93,13 +117,13 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   const goal = () => clamp((scrollY - top) / unit, 0, plan.total);
   resize();
   const scroll = new Follower(goal(), 7.5);
-  if (scroll.value > 0.2) opened = power = 1;
+  if (scroll.value > 0.2) state.opened = state.power = 1;
   const base = new THREE.Color(), glow = new THREE.Color();
-  let shown = -1, started = 0, before = 0;
+  let shown = -1, started = 0, before = 0, frames = 0;
 
   function moveText(stage: number, next: number, turn: number, beat: number) {
     scenes.forEach((scene, index) => {
-      const part = index === stage ? 1 - clamp(turn / 0.36) : index === next ? clamp((turn - 0.64) / 0.36) : 0;
+      const part = index === stage ? 1 - clamp(turn / 0.44) : index === next ? clamp((turn - 0.56) / 0.44) : 0;
       const seen = soft(part);
       scene.style.visibility = seen > 0 ? "visible" : "hidden";
       scene.style.opacity = String(seen);
@@ -124,33 +148,37 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     const seconds = Math.min(0.05, time - (before || time));
     before = time;
     const age = time - started;
-    if (opened < 1) opened = Math.min(1, age / 2.3);
-    if (power < 1) power = opened >= 1 ? 1 : clamp((age - 0.95) / 0.35);
+    if (state.opened < 1) state.opened = Math.min(1, age / 2.3);
+    if (state.power < 1) state.power = state.opened >= 1 ? 1 : clamp((age - 0.95) / 0.35);
+    // A new page gets its scroll position a moment later: go there at once, without running through all projects.
+    if (frames++ < 6) scroll.jump(goal());
 
     const position = still ? goal() : scroll.step(goal(), seconds);
     const { stage, turn: raw, beat } = locate(plan, position);
     const next = Math.min(last, stage + 1);
-    const turn = still ? Math.round(raw) : soft(raw);
+    const turn = still ? Math.round(raw) : eager(raw);
     const from = pose(stage), to = pose(next);
     const at = (key: keyof Pose) => mix(from[key], to[key], turn);
     const lookX = still ? 0 : look.x.step(pointer.x, seconds);
     const lookY = still ? 0 : look.y.step(pointer.y, seconds);
     const idle = still ? 0 : 1;
-    const enter = opened < 1 ? 1 - outExpo(clamp(age / 2.1)) : 0; // first show: the phone flies up and spins
+    const inside = clamp((position - plan.starts[stage]) / plan.holds[stage]) * 2 - 1;
+    const sway = still ? 0 : mix(inside, -1, turn) * SWAY;
+    const enter = state.opened < 1 ? 1 - outExpo(clamp(age / 2.1)) : 0; // first show: the phone flies up and spins
 
     phone.scale.setScalar((at("size") / PHONE_HEIGHT) * (1 - Math.sin(turn * Math.PI) * 0.13) * (1 - enter * 0.35));
     phone.position.set(at("x") * VIEW * camera.aspect, (at("y") - enter * 1.05) * VIEW + Math.sin(time * 1.1) * 0.025 * idle, 0);
-    phone.rotation.set(at("turnX") + lookY * 0.09, at("turnY") + (still ? 0 : turn * Math.PI * 2) + lookX * 0.16 - enter * Math.PI * 3, 0);
+    phone.rotation.set(at("turnX") + lookY * 0.09, at("turnY") + sway + (still ? 0 : turn * Math.PI * 2) + lookX * 0.16 - enter * Math.PI * 3, 0);
     phone.rotateZ(at("turnZ") + Math.sin(time * 0.8) * 0.012 * idle);
 
     const visible = turn < 0.5 ? stage : next;
     const { map, screen } = screens[visible];
     if (visible !== shown) {
       shown = visible;
-      for (const near of [visible, visible + 1, visible - 1, visible + 2]) screens[near]?.screen.load();
+      screens[visible].screen.load();
+      for (const near of [visible + 1, visible - 1, visible + 2]) warm(near);
       for (const other of screens) if (other.screen !== screen) other.screen.pause();
       display.map = map;
-      display.needsUpdate = true;
       links.forEach((link, index) => (index + 1 === visible ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
     }
     screen.play();
@@ -165,7 +193,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     moveText(stage, next, still ? turn : raw, beat);
     const apart = soft(clamp((position - 0.02) / 0.7)) * 46;
     if (!still) names.forEach((name, index) => (name.style.transform = `translateX(${(index ? 1 : -1) * apart}vw)`));
-    const listed = clamp((Math.min(position - plan.starts[1], plan.starts[last] - 0.6 - position) + 0.2) / 0.2);
+    const listed = clamp((Math.min(position - plan.starts[1], plan.starts[last] - TURN * 0.75 - position) + 0.2) / 0.2);
     list.style.opacity = String(listed);
     list.style.visibility = listed ? "visible" : "hidden";
     renderer.render(world, camera);
@@ -178,6 +206,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     if (!entry.isIntersecting) for (const { screen } of screens) screen.pause();
   });
   watcher.observe(root);
+  frame(performance.now()); // the phone is in place before the page is shown
   const sizes = new ResizeObserver(resize);
   sizes.observe(box);
   addEventListener("pointermove", onPointer, { passive: true });
@@ -187,11 +216,8 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     sizes.disconnect();
     removeEventListener("pointermove", onPointer);
     renderer.setAnimationLoop(null);
-    for (const { screen, map } of screens) {
-      screen.pause();
-      map.dispose();
-    }
-    mirror.dispose();
-    renderer.dispose();
+    for (const { screen } of screens) screen.pause();
+    // A newer page may already have taken the phone.
+    if (canvas.parentElement && box.contains(canvas)) canvas.remove();
   };
 }

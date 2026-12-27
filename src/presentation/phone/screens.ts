@@ -8,6 +8,8 @@ type Media = HTMLImageElement | HTMLVideoElement;
 export type Look = { x: number; y: number };
 export type Screen = {
   load(): void;
+  /** Draws every picture once, so that nothing is left to prepare during the scroll. */
+  warm(): Promise<void>;
   play(): void;
   pause(): void;
   /** Returns true when the picture has changed. */
@@ -27,16 +29,25 @@ const EYELESS = svgImage((svg) => svg.replace(/<circle[^>]*>/g, ""));
 EYELESS.catch(() => {});
 LOGO.catch(() => {});
 
+/** Waits for a moment when the browser has nothing else to do. */
+export const calm = () => new Promise<void>((done) => ("requestIdleCallback" in window ? requestIdleCallback(() => done(), { timeout: 1500 }) : setTimeout(done, 200)));
+
 /** The leopard: its eyes follow the pointer and blink. */
 export function leopardScreen(canvas: HTMLCanvasElement, still: boolean, power: () => number): Screen {
   const g = canvas.getContext("2d")!;
   const { width, height } = SCREEN;
   const eye = new Path2D("M62 246L124 210Q122 236 98 246Q80 252 62 246Z");
   let face: HTMLImageElement | undefined;
+  let drawn = "";
   EYELESS.then((image) => (face = image)).catch(() => {});
   return {
     load() {}, play() {}, pause() {},
+    async warm() {},
     draw(time, _beat, look) {
+      const blink = still ? 0 : clamp(1 - Math.abs(((time + 1.2) % 4.4) - 0.12) / 0.12);
+      const key = [!!face, power(), blink, look.x.toFixed(2), look.y.toFixed(2)].join();
+      if (key === drawn) return false;
+      drawn = key;
       g.fillStyle = "#05070b";
       g.fillRect(0, 0, width, height);
       if (!face || power() <= 0) return true;
@@ -48,7 +59,6 @@ export function leopardScreen(canvas: HTMLCanvasElement, still: boolean, power: 
       g.translate(width / 2 - 256 * scale, height / 2 - 262 * scale);
       g.scale(scale, scale);
       g.drawImage(face, 0, 0, 512, 512);
-      const blink = still ? 0 : clamp(1 - Math.abs(((time + 1.2) % 4.4) - 0.12) / 0.12);
       g.fillStyle = "#1b2430";
       for (const side of [1, -1]) {
         g.save();
@@ -80,6 +90,7 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
   const media = new Map<string, Media>();
   const edges = new Map<Media, [string, string]>();
   let drawn = "";
+  let warmed = false;
 
   function pixel(y: number) {
     const [red, green, blue] = g.getImageData(6, Math.min(H - 1, Math.floor(y)), 1, 1).data;
@@ -112,7 +123,16 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
     g.restore();
   }
 
-  return {
+  const screen: Screen = {
+    async warm() {
+      if (warmed) return;
+      warmed = true;
+      screen.load();
+      await Promise.all([...media.values()].map((item) => (isVideo(item) ? undefined : item.decode().catch(() => {}))));
+      await calm();
+      if (drawn) return; // already on the phone
+      for (let beat = beats.length - 1; beat >= 0; beat--) screen.draw(0, beat, { x: 0, y: 0 });
+    },
     load() {
       if (media.size) return;
       for (const { src } of beats) {
@@ -150,4 +170,5 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
       return true;
     },
   };
+  return screen;
 }

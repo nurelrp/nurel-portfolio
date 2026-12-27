@@ -190,8 +190,8 @@ nav{view-transition-name:menu}::view-transition-group(menu){z-index:5}
  .services g{transform-box:fill-box;transform-origin:center}.tap,.press{animation:tap 3s var(--ease) infinite}.press{animation-delay:-1.2s}.cursor{animation:glide 5s ease-in-out infinite}
  .grid img{transition:scale .8s var(--ease)}nav a{transition:background .25s}
  .btn,.end li a{transition:translate .35s var(--ease)}.btn:hover{translate:0 -3px}.end li a:hover{translate:12px 0}
- @keyframes page-in{from{transform:translateY(12vh);opacity:0}}@keyframes page-out{to{transform:translateY(-6vh);opacity:0}}
- ::view-transition-new(.page-in){animation:page-in .75s var(--ease) .12s both}::view-transition-old(.page-out){animation:page-out .4s ease-in both}
+ @keyframes page-in{from{transform:translateY(7vh);opacity:0}}@keyframes page-out{to{transform:translateY(-6vh);opacity:0}}
+ ::view-transition-new(.page-in){animation:page-in .6s var(--ease) both}::view-transition-old(.page-out){animation:page-out .25s ease-out both}
  @supports(animation-timeline:view()){
   @keyframes in{from{translate:0 70px;opacity:.15}}
   @keyframes peek{from{translate:0 100%}}
@@ -206,6 +206,8 @@ nav{view-transition-name:menu}::view-transition-group(menu){z-index:5}
   .peek .leo{animation:peek linear backwards;animation-timeline:view(block);animation-range:entry 0% cover 34%}
  }
 }
+/* The version without scroll animation. */
+[data-plain] :is(.cv,.end,.next)::before,[data-plain] :is(.services svg,.shots img,.shots video,.grid a,section h2,.end h2,.row,.field,.kinds,.how .btn,.iphone .lead,.shots li,.end li,.services li,.how li,.peek .leo){animation:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* "Print" gives a one or two page CV: name, contacts, resume, projects. */

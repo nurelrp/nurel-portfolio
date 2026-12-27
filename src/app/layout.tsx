@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
 import type { ReactNode } from "react";
+import { PLAIN } from "@/presentation/plain";
 import "./globals.css";
 
 const onest = Onest({ subsets: ["cyrillic", "latin"], variable: "--font" });
@@ -17,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#a9daf4" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ru" className={onest.variable} data-scroll-behavior="smooth">
+    <html lang="ru" className={onest.variable} data-scroll-behavior="smooth" data-plain={PLAIN || undefined}>
       <body>{children}</body>
     </html>
   );

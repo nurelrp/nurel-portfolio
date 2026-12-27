@@ -4,6 +4,9 @@
  */
 export const TURN = 0.8;
 
+/** Scroll before the first and after the last screen of a project. */
+const REST = 0.08;
+
 export type ShowPlan = { starts: number[]; holds: number[]; beats: number[]; total: number };
 export type ShowPosition = { stage: number; turn: number; beat: number };
 
@@ -11,7 +14,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** `beats` holds the number of screens of every stage; 0 is a stage without a project. */
 export function planShow(beats: number[]): ShowPlan {
-  const holds = beats.map((count) => (count ? 0.3 + (count - 1) * 0.5 : 0.2));
+  const holds = beats.map((count) => (count ? 2 * REST + (count - 1) * 0.45 : 0.1));
   const starts: number[] = [];
   let at = 0;
   for (const hold of holds) {
@@ -36,6 +39,6 @@ export function locate(plan: ShowPlan, position: number): ShowPosition {
   return {
     stage,
     turn: stage === last ? 0 : clamp((inside - plan.holds[stage]) / TURN),
-    beat: count > 1 ? clamp((inside - 0.15) / (plan.holds[stage] - 0.3)) * (count - 1) : 0,
+    beat: count > 1 ? clamp((inside - REST) / (plan.holds[stage] - 2 * REST)) * (count - 1) : 0,
   };
 }

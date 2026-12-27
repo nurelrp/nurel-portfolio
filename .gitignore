@@ -6,6 +6,7 @@ photo/retouched.png
 photo/nurel.png
 node_modules/
 .next/
+.next-plain/
 .vercel/
 .env*
 !.env.example
