@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=block" rel=stylesheet><style>
+*{margin:0;box-sizing:border-box}body{width:1360px;background:#f3f6f8;color:#1b2430;font:400 18px/1.5 Onest;padding:0 40px}img{display:block}
+nav{display:flex;gap:32px;align-items:center;height:84px;font-weight:500}nav b{margin-right:auto;font-weight:600}
+.h{display:grid;grid-template-columns:1fr 400px;align-items:end;padding:52px 0 44px}h1{font-size:92px;font-weight:600;letter-spacing:-.045em;line-height:.98}
+.h p{font-size:21px;margin-bottom:22px}.b{display:inline-block;padding:14px 24px;border-radius:12px;background:#1b2430;color:#fff;font-weight:500;margin-right:8px}.b+.b{background:#fff;color:#1b2430}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:36px 20px}.g a{grid-column:span 4}.g a:nth-child(1){grid-column:span 7}.g a:nth-child(2){grid-column:span 5}.g a:nth-child(3){grid-column:span 5}.g a:nth-child(4){grid-column:span 7}
+.g img{width:100%;height:250px;object-fit:cover;object-position:top;border-radius:16px}.g a:nth-child(-n+4) img{height:430px}.g div{display:flex;justify-content:space-between;margin-top:14px;font-weight:600;font-size:21px}.g div span{font-weight:400;font-size:16px;color:#5a6878}.g p{color:#475464;font-size:17px;line-height:1.4}
+.cv{display:grid;grid-template-columns:420px 1fr;margin:110px -40px 0;padding:80px 40px;background:#fff}h2{font-size:54px;font-weight:600;letter-spacing:-.04em;line-height:1.05}.cv dl{display:grid;grid-template-columns:1fr 1fr;gap:34px 40px}.cv dt{font-weight:600;margin-bottom:4px}.cv dd{margin:0;color:#475464}
+.e{display:flex;justify-content:space-between;align-items:center;margin:0 -40px;padding:70px 40px;background:#bfe3f6}
+</style><nav><img id=l width=52><b>Нурэл Мамытов</b><span>Проекты</span><span>CV</span><span>Написать</span></nav>
+<div class=h><h1>Приложения,<br>сайты и игры</h1><div><p>Я Нурэл, начинающий мобильный разработчик из Бишкека.</p><span class=b>Написать</span><span class=b>Скачать CV</span></div></div><div class=g id=g></div>
+<div class=cv><h2>Резюме</h2><dl id=c></dl></div><div class=e><h2>Есть задача?</h2><div><span class=b>Написать</span><span class=b>WhatsApp</span><span class=b style="background:#fff;color:#1b2430">Telegram</span></div></div>
+<script src=data.js></script><script>l.src=LOGO;const o=[4,0,1,5,2,3,7,6,8,9];g.innerHTML=o.map(i=>P[i]).map(p=>`<a><img src="${img(p[0])}"><div>${p[1]}<span>${p[3]}</span></div><p>${p[2]}</p></a>`).join('');c.innerHTML=CV.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')</script>
