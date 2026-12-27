@@ -88,7 +88,7 @@ h1 span{display:block}
 <main>
 <div class="hero" id="top">
 <img id="face" src="%PHOTO%" alt="Нурэл Мамытов, портрет"><canvas aria-hidden="true"></canvas>
-<div><h1><span>Нурэл</span> <span>Мамытов</span></h1><p>Делаю сайты и приложения. Пишу код вместе с ИИ и проверяю результат сам.</p><a class="btn" href="#msg">Написать</a><a class="btn o" href="#work">Проекты</a></div>
+<div><h1><span>Нурэл</span> <span>Мамытов</span></h1><p>Начинающий разработчик. Делаю сайты и приложения вместе с ИИ и проверяю результат сам.</p><a class="btn" href="#msg">Написать</a><a class="btn o" href="#work">Проекты</a></div>
 </div>
 <section id="work"><h2>Проекты</h2>
 <div class="rail" tabindex="0" role="region" aria-label="Лента проектов">
@@ -100,7 +100,7 @@ h1 span{display:block}
 </section>
 <section id="cv"><h2>Резюме</h2>
 <dl>
-<dt>Обо мне</dt><dd>Мне 16 лет. Место для рассказа: из какого я города и чем занимаюсь сейчас.</dd>
+<dt>Обо мне</dt><dd>Мне 16 лет, я начинающий разработчик. Место для рассказа: из какого я города и чем занимаюсь сейчас.</dd>
 <dt>Специальность</dt><dd>Место для специальности: как называется, что изучаю, кем хочу работать.</dd>
 <dt>Интересы</dt><dd>Место для интересов: что увлекает в работе и в свободное время.</dd>
 <dt>Навыки</dt><dd>Место для навыков: что умею сам, а что делаю вместе с ИИ.</dd>
@@ -163,7 +163,7 @@ function initScene(map){
     gl.uniform2f(U('R'), W, H); gl.uniform2f(U('M'), mx, my); gl.uniform1f(U('T'), t * t * (3 - 2 * t)); gl.uniform1f(U('S'), root.dataset.c === 'silver' ? .12 : .6);
     gl.uniform3fv(U('A'), rgb('--a')); gl.uniform3fv(U('B'), rgb('--b')); gl.uniform3fv(U('G'), rgb('--bg')); gl.uniform4f(U('P'), x, y, pw, ph); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   // The loop sleeps as soon as the light has settled.
-  const step = now => { const dt = Math.min(60, now - last || 16); last = now; t = Math.min(1, t + dt / 2200); mx += (tx - mx) * .07; my += (ty - my) * .07; render(); on = t < 1 || Math.abs(tx - mx) + Math.abs(ty - my) > .003; if (on) requestAnimationFrame(step); };
+  const step = now => { const dt = last ? Math.min(500, now - last) : 16; last = now; t = Math.min(1, t + dt / 2200); mx += (tx - mx) * .07; my += (ty - my) * .07; render(); on = t < 1 || Math.abs(tx - mx) + Math.abs(ty - my) > .003; if (on) requestAnimationFrame(step); };
   const wake = () => { if (!on && !calm.matches) { on = true; last = 0; requestAnimationFrame(step); } };
   addEventListener('pointermove', e => { if (scrollY > innerHeight) return; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; wake(); }, {passive:true});
   addEventListener('scroll', () => { if (innerWidth <= 760 && scrollY < innerHeight) { tx = Math.min(1, scrollY / innerHeight * 2.4); wake(); } }, {passive:true});
