@@ -12,7 +12,7 @@ export function ProjectDetails({ project, next }: Props) {
     <main>
       <div className="about">
         <div>
-          <Link className="back" href="/#work">← Все проекты</Link>
+          <Link className="back" href="/projects">← Все проекты</Link>
           <h1>{title}</h1>
           <p>{summary}</p>
           <p className="tech">{tech.join(", ")}</p>

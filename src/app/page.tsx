@@ -1,10 +1,8 @@
 import { profile } from "@/infrastructure/profile";
-import { projects } from "@/infrastructure/projects";
 import { ContactForm } from "@/presentation/contact-form";
 import { Hero } from "@/presentation/hero";
 import { Nav } from "@/presentation/nav";
 import { Leopard } from "@/presentation/leopard";
-import { ProjectGrid } from "@/presentation/project-grid";
 import { deliverMessage } from "./actions";
 
 export default function Page() {
@@ -14,10 +12,6 @@ export default function Page() {
       <Nav />
       <main>
         <Hero profile={profile} />
-        <section id="work">
-          <h2>Проекты</h2>
-          <ProjectGrid projects={projects} />
-        </section>
         <section id="cv" className="cv">
           <h2>Резюме</h2>
           <dl>
