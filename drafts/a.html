@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вариант 1. Узор</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}body{font:400 18px/1.5 "Golos Text",sans-serif;background:#12403f;color:#fff}
+a{color:inherit}.hero{display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
+.txt{padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+nav{display:flex;gap:28px;font-weight:600}nav a{text-decoration:none}
+h1{font:400 clamp(76px,10.6vw,150px)/.95 "Dela Gothic One";letter-spacing:-.02em}
+.lead{font-size:23px;line-height:1.4;max-width:24em;margin-top:34px}
+.btn{display:inline-block;background:#fff;color:#12403f;font-weight:600;padding:16px 26px;text-decoration:none;margin-top:32px}
+.orn{background:#c4213a;overflow:hidden;position:relative}.orn svg{position:absolute;inset:0;width:100%;height:100%}
+.work{background:#c4213a;padding:72px 48px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+h2{font:400 44px/1.05 "Dela Gothic One";grid-column:1/-1}.p{background:#12403f;aspect-ratio:16/10;padding:28px;display:flex;align-items:end;font-size:22px;font-weight:600}
+@media(max-width:760px){.hero{grid-template-columns:1fr;grid-template-rows:auto 250px}.txt{padding:22px 20px 32px;min-height:0}nav{gap:20px;font-size:16px}.lead{font-size:19px;margin-top:16px}.btn{margin-top:22px}.work{grid-template-columns:1fr;padding:48px 20px}h2{font-size:34px}}
+</style>
+<div class="hero"><div class="txt"><nav><a href="#w">Проекты</a><a href="#w">Как работаю</a><a href="#w">Контакты</a></nav>
+<div><h1>Нурел</h1><p class="lead">Делаю сайты и приложения. Пишу код вместе с ИИ и проверяю результат сам.</p><a class="btn" href="#w">Обсудить проект</a></div></div>
+<div class="orn" aria-hidden="true"><svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice"><defs>
+<g id="h" fill="none" stroke-linecap="round"><path d="M200 200L112 112M112 112C62 62 74 22 112 22C150 22 152 74 118 72"/><path d="M112 112C62 62 22 74 22 112C22 150 74 152 72 118"/><path d="M200 200V96M200 200H96"/></g>
+<g id="q"><use href="#h" stroke="#fff" stroke-width="37"/><use href="#h" stroke="#12403f" stroke-width="27"/></g>
+<g id="m"><use href="#q"/><use href="#q" transform="matrix(-1 0 0 1 400 0)"/><use href="#q" transform="matrix(1 0 0 -1 0 400)"/><use href="#q" transform="matrix(-1 0 0 -1 400 400)"/><path d="M200 146L254 200L200 254L146 200Z" fill="#f2b431" stroke="#fff" stroke-width="6"/></g></defs>
+<use href="#m"/><use href="#m" x="400"/><use href="#m" y="400"/><use href="#m" x="400" y="400"/></svg></div></div>
+<section class="work" id="w"><h2>Проекты</h2><div class="p">Место для проекта 1</div><div class="p">Место для проекта 2</div></section></html>

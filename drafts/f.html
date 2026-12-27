@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вариант 6. Афиша</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@900&family=Onest:wght@500;700&display=swap">
+<style>*{box-sizing:border-box;margin:0}body{background:#f0321e;color:#fff;font:500 18px/1.4 Onest,sans-serif;overflow-x:hidden}
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;perspective:1400px}nav{position:absolute;z-index:3;inset:28px 40px auto;display:flex;gap:30px}nav a{color:inherit;text-decoration:none;font-weight:700}nav a:last-child{margin-left:auto}
+h1{position:absolute;left:0;right:0;top:96px;text-align:center;font:900 min(43.5vw,86svh)/.75 "Sofia Sans Extra Condensed";letter-spacing:-.015em;color:#210705}
+.ph{position:absolute;z-index:2;left:50%;top:44%;width:270px;height:560px;margin:0 0 0 -120px;border-radius:46px;background:#fff;border:11px solid #0f0302;transform:rotateX(var(--a,14deg)) rotateY(var(--b,-24deg)) rotateZ(7deg);box-shadow:-34px 44px 50px #7a0f0499;color:#210705;padding:26px 18px;display:flex;flex-direction:column;gap:12px;transition:transform .2s ease-out}
+.ph b{font-size:25px;line-height:1.1;letter-spacing:-.03em}.ph div{flex:1;border-radius:18px;background:#ffd0dc;padding:14px;font-size:15px;font-weight:700;display:flex;align-items:end}.ph div+div{background:#210705;color:#fff}.ph span{background:#f0321e;color:#210705;font-weight:700;border-radius:14px;padding:13px;text-align:center;font-size:15px}
+.row{position:absolute;z-index:3;inset:auto 40px 36px;display:flex;justify-content:space-between;align-items:end}.row p{font-size:22px;width:13.5em;font-weight:700;color:#210705}.btn{background:#210705;color:#fff;padding:20px 30px;text-decoration:none;font-weight:700;border-radius:14px}
+h1{color:#fff}nav{color:#210705}
+@media(max-width:760px){nav{inset:20px 20px auto;gap:18px;font-size:16px}h1{top:84px;font-size:43vw}.ph{top:178px;width:190px;height:395px;margin:0 0 0 -88px;border-radius:34px;border-width:8px;padding:18px 12px;gap:8px}.ph b{font-size:17px}.ph div,.ph span{font-size:12px;padding:9px;border-radius:12px}.row{inset:auto 20px 22px;flex-direction:column;align-items:start;gap:18px}.row p{width:auto;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.ph{transition:none}}</style>
+<div class="hero"><nav><a href="#">Проекты</a><a href="#">Как работаю</a><a href="#">Контакты</a></nav><h1>НУРЕЛ</h1>
+<div class="ph" aria-hidden="true"><b>Сайты и приложения</b><div>Место для проекта 1</div><div>Место для проекта 2</div><span>Написать</span></div>
+<div class="row"><p>Пишу код вместе с ИИ и проверяю результат сам</p><a class="btn" href="#">Обсудить проект</a></div></div>
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('pointermove',e=>{const p=document.querySelector('.ph').style;p.setProperty('--b',(e.clientX/innerWidth-.5)*60+'deg');p.setProperty('--a',(.5-e.clientY/innerHeight)*36+'deg')})</script></html>

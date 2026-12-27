@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Портфолио Нурэла Мамытова</title>
+<meta name="claude:search" content="Личный сайт-портфолио Нурэла Мамытова, черновик. Чёрточки при прокрутке складываются в имя, окно сайта, телефон, портрет и сообщение. Есть места для проектов и кнопки WhatsApp, Telegram и Instagram. Яркие цветные экраны, крупный шрифт.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{color-scheme:light}
+html{scroll-behavior:smooth}
+body{background:#c5b4ff;color:#160f2e;font:500 20px/1.45 Onest,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
+#photo{position:fixed;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
+#photo::before{content:"";position:absolute;inset:26% 0 0;background:#ffd33d;border-radius:28px}
+#photo img{position:relative;display:block;width:100%;height:auto;border-radius:0 0 28px 28px}
+nav{position:fixed;z-index:3;inset:0 0 auto;display:flex;gap:30px;padding:18px 40px;background:inherit}
+a,button{color:inherit;font:inherit}
+nav a{text-decoration:none;padding:6px 0}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+nav a:last-of-type{margin-left:auto}
+:focus-visible{outline:3px solid #160f2e;outline-offset:4px;border-radius:4px}
+section{position:relative;z-index:2;min-height:100vh;min-height:100svh;padding:110px 40px 48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+section>*{max-width:42vw}
+#top{justify-content:flex-end}
+#top p{max-width:25em;font-size:28px;line-height:1.3;letter-spacing:-.01em}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h2{font-weight:900;font-size:clamp(44px,6.4vw,96px);line-height:.98;letter-spacing:-.045em;margin-bottom:24px}
+section p{font-size:22px;line-height:1.45;max-width:min(42vw,24em)}
+.btn{display:inline-block;background:#160f2e;color:#fff;padding:18px 28px;border-radius:12px;text-decoration:none;margin-top:28px}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.links .btn{margin:0}
+#stop{position:fixed;z-index:3;right:40px;bottom:32px;background:#fff;border:2px solid #160f2e;border-radius:12px;padding:10px 16px;font-size:16px;cursor:pointer}
+@media(max-width:760px){
+  nav{padding:10px 20px;gap:18px;font-size:16px}
+  section{padding:80px 20px 88px;justify-content:flex-end}
+  section>*,section p,#top p{max-width:100%}
+  #top p{font-size:21px}section p{font-size:18px}
+  h2{font-size:clamp(40px,13vw,56px);margin-bottom:14px}
+  .btn{margin-top:20px}
+  #stop{right:20px;bottom:20px;font-size:14px;padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){#stop{display:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<div id="photo"><img src="../photo/nurel.webp" width="720" height="960" alt="Нурэл, портрет" decoding="async"></div>
+<nav aria-label="Разделы"><a href="#p1">Проекты</a><a href="#ai">Как работаю</a><a href="#msg">Написать</a></nav>
+<main>
+<section id="top"><h1>Нурэл Мамытов</h1><p>Делаю сайты и приложения. Пишу код вместе с ИИ и проверяю результат сам.</p></section>
+<section id="p1"><h2>Сайты</h2><p>Место для проекта 1: какая была задача, что сделал я, что получилось.</p></section>
+<section id="p2"><h2>Приложения</h2><p>Место для проекта 2: какая была задача, что сделал я, что получилось.</p></section>
+<section id="ai"><h2>Вместе с&nbsp;ИИ</h2><p>Место для рассказа: что делает ИИ, а что решаю и проверяю я.</p></section>
+<section id="me"><h2>Нурэл Мамытов</h2><p>Место для двух-трёх фраз о себе.</p></section>
+<section id="msg"><h2>Есть задача?</h2><p>Напишите мне туда, где вам удобно.</p>
+<div class="links"><a class="btn" href="https://wa.me/996704983111">WhatsApp</a><a class="btn" href="https://t.me/+996704983111">Telegram</a><a class="btn" href="https://www.instagram.com/nurelmamytov_/">Instagram</a></div></section>
+</main>
+<button id="stop" type="button" aria-pressed="false">Остановить движение</button>
+<script>
+const cv = document.querySelector('canvas'), ctx = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const INK = '#160f2e', FACE = 4; // section where the portrait appears
+const COLORS = [[197,180,255],[255,211,61],[127,227,181],[255,157,187],[190,226,255],[255,138,76]];
+let W, H, small, N, shapes, seed, stopped = false, t0 = null, clock = 0, last = 0;
+const mouse = {x:-999, y:-999};
+
+function box(q, x, y, w, h, r){ q.beginPath(); q.roundRect(x, y, w, h, r); }
+function text(q, lines, cx, cy, maxW, maxH){
+  let f = 300; q.font = `900 ${f}px Onest`;
+  f = Math.min(f * maxW / Math.max(...lines.map(l => q.measureText(l).width)), maxH / lines.length / .82);
+  q.font = `900 ${f}px Onest`; q.textAlign = 'center';
+  lines.forEach((l, i) => q.fillText(l, cx, cy + f * .3 + (i - (lines.length - 1) / 2) * f * .86));
+}
+// Each painter fills a shape; the strokes then take their places inside it.
+function painters(){
+  const cx = small ? W / 2 : W * .73, cy = small ? H * .33 : H * .5, u = small ? Math.min(W * .86, H * .42) : Math.min(W * .42, H * .72);
+  const cut = (q, f) => { q.globalCompositeOperation = 'destination-out'; f(); q.globalCompositeOperation = 'source-over'; };
+  return [
+    q => small ? text(q, ['Ну', 'рэл'], W / 2, H * .38, W * .9, H * .5) : text(q, ['Нурэл'], W / 2, H * .43, W * .93, H * .8),
+    q => { const w = u, h = u * .72, x = cx - w / 2, y = cy - h / 2; box(q, x, y, w, h, u * .06); q.fill();
+      cut(q, () => { box(q, x + u*.05, y + u*.15, w - u*.1, h - u*.2, u*.03); q.fill(); });
+      box(q, x + u*.11, y + u*.22, u*.36, u*.13, u*.02); q.fill(); box(q, x + u*.11, y + u*.42, u*.24, u*.17, u*.02); q.fill(); box(q, x + u*.54, y + u*.22, u*.35, u*.37, u*.02); q.fill(); },
+    q => { const h = u, w = u * .52, x = cx - w / 2, y = cy - h / 2; box(q, x, y, w, h, u * .09); q.fill();
+      cut(q, () => { box(q, x + u*.045, y + u*.045, w - u*.09, h - u*.09, u*.055); q.fill(); });
+      box(q, cx - u*.07, y + u*.075, u*.14, u*.035, u*.02); q.fill(); box(q, x + u*.09, y + u*.16, w - u*.18, u*.34, u*.03); q.fill(); box(q, x + u*.09, y + u*.56, w - u*.18, u*.1, u*.03); q.fill(); box(q, x + u*.09, y + u*.72, w - u*.18, u*.14, u*.03); q.fill(); },
+    q => text(q, ['ИИ'], cx, cy, u, u),
+    portrait,
+    q => { const w = u, h = u * .66, x = cx - w / 2, y = cy - h * .6; box(q, x, y, w, h, u * .14); q.fill();
+      q.beginPath(); q.moveTo(x + u*.16, y + h - 4); q.lineTo(x + u*.12, y + h + u*.2); q.lineTo(x + u*.44, y + h - 4); q.fill();
+      cut(q, () => { for (const k of [-.24, 0, .24]) { q.beginPath(); q.arc(cx + k * u, y + h / 2, u * .065, 0, 7); q.fill(); } }); }
+  ];
+}
+// The portrait is a halftone: darker parts of the photo get thicker strokes.
+const frame = document.getElementById('photo'), img = frame.querySelector('img');
+function place(){ const h = small ? H * .52 : H * .76, w = h * .75; return small ? {x:(W - w) / 2, y:H * .1, w, h} : {x:W * .73 - w / 2, y:H - h - 92, w, h}; }
+function portrait(q){ const b = place(); q.drawImage(img, b.x, b.y, b.w, b.h); }
+function sample(paint){
+  const o = document.createElement('canvas'); o.width = W; o.height = H;
+  const q = o.getContext('2d', {willReadFrequently:true}); paint(q);
+  const a = q.getImageData(0, 0, W, H).data, on = (x, y) => a[((y | 0) * W + (x | 0)) * 4 + 3] > 128;
+  let area = 0; for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (on(x, y)) area += 9;
+  const s = Math.sqrt(area / N), pts = [];
+  for (let x = s / 2; x < W; x += s) for (let y = s / 2; y < H; y += s) if (on(x, y)) pts.push(x, y);
+  const n = pts.length / 2, X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N).fill(1);
+  // Keep left-to-right order so strokes travel in streams, not in chaos.
+  for (let i = 0; i < N; i++) { const j = Math.min(n - 1, Math.floor(i * n / N)); X[i] = pts[j * 2]; Y[i] = pts[j * 2 + 1];
+    if (paint === portrait) { const o = ((Y[i] | 0) * W + (X[i] | 0)) * 4, lum = (a[o] * .3 + a[o+1] * .59 + a[o+2] * .11) / 255; Z[i] = Math.min(1.45, Math.max(.12, 1.5 - lum * 1.75)); } }
+  return {X, Y, Z, s};
+}
+function setup(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight; small = W <= 760; N = small ? 1400 : 3000;
+  cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  shapes = painters().map(sample);
+  seed = Float32Array.from({length:N}, (_, i) => (Math.sin(i * 127.1) * 43758.5453) % 1).map(Math.abs);
+}
+const ease = v => v < 0 ? 0 : v > 1 ? 1 : v * v * (3 - 2 * v);
+function draw(){
+  const max = shapes.length - 1, still = calm.matches || stopped;
+  let p = Math.min(max, Math.max(0, scrollY / innerHeight)); if (still) p = Math.round(p);
+  const i = Math.min(max - 1, Math.floor(p)), k = p - i, A = shapes[i], B = shapes[i + 1];
+  const c = COLORS[i].map((v, n) => Math.round(v + (COLORS[i + 1][n] - v) * ease(k)));
+  document.body.style.backgroundColor = `rgb(${c})`;
+  const intro = calm.matches ? 1 : Math.min(1, clock / 1700), s = A.s + (B.s - A.s) * ease(k), T = clock * .0006;
+  ctx.clearRect(0, 0, W, H); ctx.strokeStyle = INK; ctx.lineCap = 'round'; 
+  const paths = Array.from({length:8}, () => new Path2D());
+  const b = place(), near = i + 1 === FACE ? k : i === FACE ? 1 - k : 0, show = ease((near - .84) / .13);
+  frame.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;opacity:${show};visibility:${show ? 'visible' : 'hidden'}`;
+  let air = 0;
+  for (let n = 0; n < N; n++) {
+    const r = seed[n], e = ease((k - .12 - r * .28) / .48), fly = Math.sin(e * Math.PI);
+    let x = A.X[n] + (B.X[n] - A.X[n]) * e + Math.sin(r * 40) * fly * 90, y = A.Y[n] + (B.Y[n] - A.Y[n]) * e + Math.cos(r * 57) * fly * 90;
+    const g = 1 - ease((intro - r * .4) / .6);
+    if (g > 0) { x += (((r * 91) % 1) * W - x) * g; y += (((r * 37) % 1) * H - y) * g; }
+    let a = Math.sin(x * .006 + T) * 1.4 + Math.cos(y * .009 - T * .8) * 1.2 + (fly + g) * 3;
+    const dx = x - mouse.x, dy = y - mouse.y, D = Math.hypot(dx, dy);
+    if (D < 170 && !still) { const w = 1 - D / 170; x += dx / (D || 1) * w * 46; y += dy / (D || 1) * w * 46; a += w * 2; }
+    air += Math.max(fly, g);
+    const z = A.Z[n] + (B.Z[n] - A.Z[n]) * e, q = paths[Math.min(7, Math.max(0, Math.round((z - .12) / 1.33 * 7)))];
+    const l = s * .36, ca = Math.cos(a) * l, sa = Math.sin(a) * l;
+    q.moveTo(x - ca, y - sa); q.lineTo(x + ca, y + sa);
+  }
+  // Strokes turn paler in flight so the text under them stays readable.
+  ctx.globalAlpha = (1 - air / N * .75) * (1 - show);
+  paths.forEach((q, j) => { ctx.lineWidth = s * .56 * (.12 + j / 7 * 1.33); ctx.stroke(q); });
+  ctx.globalAlpha = 1;
+}
+function loop(t){ if (calm.matches || stopped) { last = 0; return; } clock += last ? Math.min(100, t - last) : 0; last = t; draw(); requestAnimationFrame(loop); }
+function start(){ last = 0; draw(); if (!calm.matches && !stopped) requestAnimationFrame(loop); }
+
+Promise.all([document.fonts.load('900 100px Onest', 'НурэлИ').catch(() => {}), img.decode()]).then(() => { setup(); start(); });
+let rs, lastW = innerWidth;
+addEventListener('resize', () => { if (small && innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rs); rs = setTimeout(() => { setup(); draw(); }, 120); });
+addEventListener('scroll', () => { if (shapes && (calm.matches || stopped)) draw(); }, {passive:true});
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; } });
+document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+calm.addEventListener('change', start);
+const btn = document.getElementById('stop');
+btn.onclick = () => { stopped = !stopped; btn.setAttribute('aria-pressed', stopped); btn.textContent = stopped ? 'Включить движение' : 'Остановить движение'; if (stopped) { clock = Math.max(clock, 1700); draw(); } else start(); };
+</script>
+</body>
+</html>

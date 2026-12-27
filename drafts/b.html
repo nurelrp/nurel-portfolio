@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вариант 2. Имя</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}body{font:400 17px/1.55 Unbounded,sans-serif;background:#fff;color:#1b2bff}
+a{color:inherit}.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:32px 40px}
+nav{display:flex;gap:32px}nav a{text-decoration:none}nav a:last-child{margin-left:auto}
+h1{display:flex;justify-content:space-between;font-size:23.8vw;line-height:.8;margin:0 .02em 0 -.03em;font-weight:400}
+h1 span{transition:font-weight .25s}
+.row{display:flex;justify-content:space-between;align-items:end;gap:40px}.row p{font-size:22px;line-height:1.45;max-width:25em}
+.btn{background:#1b2bff;color:#fff;border-radius:99px;padding:20px 32px;text-decoration:none;white-space:nowrap}
+.work{background:#1b2bff;color:#fff;padding:40px}.p{display:flex;justify-content:space-between;align-items:center;font-size:clamp(24px,4.6vw,64px);line-height:1.1;padding:32px 0}.p+.p{border-top:2px solid #fff}
+@media(max-width:760px){.hero{padding:22px 20px}nav{gap:18px;font-size:14px}h1{font-size:23.4vw}.row{flex-direction:column;align-items:start;gap:22px}.row p{font-size:17px}.work{padding:20px}}
+@media(prefers-reduced-motion:reduce){h1 span{transition:none}}
+</style>
+<div class="hero"><nav><a href="#w">Проекты</a><a href="#w">Подход</a><a href="#w">Контакты</a></nav>
+<h1 aria-label="Нурел"><span style="font-weight:900">Н</span><span style="font-weight:640">у</span><span style="font-weight:420">р</span><span style="font-weight:260">е</span><span style="font-weight:200">л</span></h1>
+<div class="row"><p>Делаю сайты и приложения. Пишу код вместе с ИИ и проверяю результат сам.</p><a class="btn" href="#w">Написать мне</a></div></div>
+<section class="work" id="w"><div class="p">Место для проекта 1</div><div class="p">Место для проекта 2</div></section>
+<script>const s=[...document.querySelectorAll('h1 span')];addEventListener('pointermove',e=>s.forEach(x=>{const r=x.getBoundingClientRect(),d=Math.abs(e.clientX-r.x-r.width/2)/innerWidth;x.style.fontWeight=Math.round(Math.max(200,900-d*1100))}))</script></html>
