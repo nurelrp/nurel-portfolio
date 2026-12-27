@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { parseMessage } from "../domain/message";
+import { chatLink, parseMessage } from "../domain/message";
 import { HOURLY_LIMIT, sendMessage } from "./send-message";
 
 const valid = { kind: "Сайт", name: " Айбек ", contact: "+996 700 000 000", text: "Нужен сайт для кофейни." };
@@ -50,6 +50,13 @@ describe("sendMessage", () => {
     await expect(sendMessage(valid, deps)).rejects.toThrow("db");
     expect(deps.notifier.notify).not.toHaveBeenCalled();
   });
+});
+
+it("puts the whole message into the chat link", () => {
+  const { message } = parseMessage({ ...valid, text: "Сайт & форма?\nСрочно #1" });
+  const url = new URL(chatLink("https://wa.me/996000000000", message));
+  expect(url.pathname).toBe("/996000000000");
+  expect(url.searchParams.get("text")).toContain("Имя: Айбек\nКонтакт: +996 700 000 000\n\nСайт & форма?\nСрочно #1");
 });
 
 describe("contact", () => {

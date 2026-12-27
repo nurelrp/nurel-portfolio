@@ -17,6 +17,13 @@ const isPhone = (value: string) =>
 
 const isNickname = (value: string) => /^@[\w.]{3,}$/.test(value);
 
+export const messageText = ({ kind, name, contact, text }: Message) =>
+  `Что нужно: ${kind}\nИмя: ${name}\nКонтакт: ${contact}\n\n${text}`;
+
+/** A chat with the message already typed in: the visitor only has to press Send. */
+export const chatLink = (chatUrl: string, message: Message) =>
+  `${chatUrl}?text=${encodeURIComponent(`Здравствуйте! Пишу с сайта.\n\n${messageText(message)}`)}`;
+
 /** Cleans what the visitor typed and says what has to be fixed. */
 export function parseMessage(raw: MessageInput): { message: Message; errors: MessageErrors } {
   const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();

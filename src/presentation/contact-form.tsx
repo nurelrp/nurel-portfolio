@@ -1,46 +1,68 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { MESSAGE_KINDS, MESSAGE_LIMITS, type MessageErrors, type MessageInput } from "@/domain/message";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  chatLink,
+  MESSAGE_KINDS,
+  MESSAGE_LIMITS,
+  parseMessage,
+  type MessageErrors,
+  type MessageInput,
+} from "@/domain/message";
 
-export type ContactFormState =
-  | { status: "idle" | "sent" }
-  | { status: "invalid"; errors: MessageErrors; values: MessageInput }
-  | { status: "busy" | "failed"; values: MessageInput };
+type Props = { chatUrl: string; saveCopy: (input: MessageInput) => Promise<void> };
 
-type Action = (previous: ContactFormState, form: FormData) => Promise<ContactFormState>;
-
-const PROBLEMS = {
-  busy: "Сейчас слишком много заявок. Попробуйте через час или напишите в WhatsApp.",
-  failed: "Заявка не отправилась. Попробуйте ещё раз или напишите в WhatsApp.",
-};
-
-export function ContactForm({ action }: { action: Action }) {
-  const [state, submit, pending] = useActionState(action, { status: "idle" });
+export function ContactForm({ chatUrl, saveCopy }: Props) {
+  const [errors, setErrors] = useState<MessageErrors>({});
+  const [link, setLink] = useState("");
   const form = useRef<HTMLFormElement>(null);
-  const done = useRef<HTMLParagraphElement>(null);
+  const done = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (state.status === "sent") done.current?.focus();
-    if (state.status === "invalid")
-      form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  }, [state]);
+    if (link) done.current?.focus();
+  }, [link]);
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [errors]);
 
-  if (state.status === "sent")
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const field = (name: string) => String(data.get(name) ?? "");
+    // People do not see this field, only bots fill it in.
+    if (field("website")) return;
+
+    const { message, errors } = parseMessage({
+      kind: field("kind"),
+      name: field("name"),
+      contact: field("contact"),
+      text: field("text"),
+    });
+    setErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    // Opened right in the click: browsers block windows that appear later.
+    const url = chatLink(chatUrl, message);
+    window.open(url, "_blank", "noopener");
+    setLink(url);
+    saveCopy(message).catch(() => {});
+  }
+
+  if (link)
     return (
-      <p className="done" ref={done} tabIndex={-1} role="status">
-        Спасибо, заявка у меня. Отвечу по контакту, который вы оставили.
-      </p>
+      <div className="done" ref={done} tabIndex={-1} role="status">
+        <p>Остался один шаг: нажмите «Отправить» в WhatsApp, и заявка придёт мне.</p>
+        <p>
+          Не открылся? <a href={link} target="_blank" rel="noopener">Открыть WhatsApp</a>
+        </p>
+      </div>
     );
 
-  const values = "values" in state ? state.values : undefined;
-  const errors: MessageErrors = state.status === "invalid" ? state.errors : {};
   const describe = (name: keyof MessageErrors) => ({
     id: name,
     name,
     required: true,
     maxLength: MESSAGE_LIMITS[name],
-    defaultValue: values?.[name],
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
   });
@@ -48,12 +70,12 @@ export function ContactForm({ action }: { action: Action }) {
     errors[name] && <p className="error" id={`${name}-error`}>{errors[name]}</p>;
 
   return (
-    <form className="form" action={submit} ref={form} noValidate>
-      <fieldset className="kinds" key={values?.kind}>
+    <form className="form" onSubmit={submit} ref={form} noValidate>
+      <fieldset className="kinds">
         <legend>Что нужно сделать</legend>
-        {MESSAGE_KINDS.map((kind) => (
+        {MESSAGE_KINDS.map((kind, index) => (
           <label key={kind}>
-            <input type="radio" name="kind" value={kind} defaultChecked={kind === (values?.kind ?? MESSAGE_KINDS[0])} />
+            <input type="radio" name="kind" value={kind} defaultChecked={index === 0} />
             <span>{kind}</span>
           </label>
         ))}
@@ -77,12 +99,8 @@ export function ContactForm({ action }: { action: Action }) {
         <label htmlFor="website">Не заполняйте</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      {(state.status === "busy" || state.status === "failed") && (
-        <p className="error" role="alert">{PROBLEMS[state.status]}</p>
-      )}
-      <button className="btn" disabled={pending}>
-        {pending ? "Отправляю…" : "Отправить"}
-      </button>
+      <button className="btn">Отправить в WhatsApp</button>
+      <p className="hint">Откроется WhatsApp с готовым текстом.</p>
     </form>
   );
 }
