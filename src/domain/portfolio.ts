@@ -27,3 +27,7 @@ export type Profile = {
   resume: ResumeEntry[];
   contacts: ContactLink[];
 };
+
+export type Service = { id: "app" | "site" | "game"; title: string; text: string };
+export type Step = { title: string; text: string };
+export type Offer = { services: Service[]; steps: Step[] };

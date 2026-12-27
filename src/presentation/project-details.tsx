@@ -12,12 +12,12 @@ export function ProjectDetails({ project, next }: Props) {
     <main>
       <div className="about">
         <div>
-          <Link className="back" href="/projects">← Все проекты</Link>
+          <Link className="back" href="/#work">← Все проекты</Link>
           <h1>{title}</h1>
           <p>{summary}</p>
           <p className="tech">{tech.join(", ")}</p>
           {url && <a className="btn" href={url} target="_blank" rel="noopener">Открыть</a>}
-          {androidUrl && <a className="btn o" href={androidUrl} target="_blank" rel="noopener">Для Android</a>}
+          {androidUrl && <a className="btn o" href={androidUrl} target="_blank" rel="noopener">Установить на Android</a>}
           {!url && !video && <Link className="btn" href="/#msg">Спросить о проекте</Link>}
         </div>
         <ViewTransition name={`cover-${id}`} share="morph" default="none">

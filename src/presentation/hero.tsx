@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Profile } from "@/domain/portfolio";
 import { Leopard } from "./leopard";
 
@@ -11,7 +10,7 @@ export function Hero({ profile }: { profile: Profile }) {
         <p>{profile.intro}</p>
         <div>
           <a className="btn" href="#msg">Написать</a>
-          <Link className="btn o" href="/projects">Проекты</Link>
+          <a className="btn o" href="#work">Проекты</a>
         </div>
       </div>
     </header>
