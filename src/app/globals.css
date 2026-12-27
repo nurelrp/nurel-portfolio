@@ -88,8 +88,6 @@ dd{font-size:clamp(21px,2vw,28px);font-weight:300;line-height:1.4}
 .error{font-size:16px;color:var(--bad)}
 .form .btn{justify-self:start;border:0;margin:0}
 .form .btn:disabled{opacity:.6;cursor:progress}
-.hint{font-size:16px;color:var(--dim)}
-.done a{color:var(--b)}
 .trap{position:absolute;left:-9999px}
 .done{font-size:clamp(24px,2.6vw,34px);line-height:1.3;letter-spacing:-.02em;max-width:18em}
 .done p+p{margin-top:18px;font-size:18px;letter-spacing:0}

@@ -4,7 +4,7 @@ import { ContactForm } from "@/presentation/contact-form";
 import { Hero } from "@/presentation/hero";
 import { Nav } from "@/presentation/nav";
 import { ProjectRail } from "@/presentation/project-rail";
-import { saveMessage } from "./actions";
+import { deliverMessage } from "./actions";
 
 export default function Page() {
   const [whatsapp] = profile.contacts;
@@ -32,7 +32,7 @@ export default function Page() {
         <div className="end" id="msg">
           <h2>Есть задача?</h2>
           <div className="reach">
-            <ContactForm chatUrl={whatsapp.url} saveCopy={saveMessage} />
+            <ContactForm chatUrl={whatsapp.url} deliver={deliverMessage} />
             <ul>
               {profile.contacts.map(({ label, value, url }) => (
                 <li key={label}>

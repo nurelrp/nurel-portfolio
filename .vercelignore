@@ -2,3 +2,5 @@ drafts
 photo
 scripts
 supabase
+
+.env*

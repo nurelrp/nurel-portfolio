@@ -35,20 +35,21 @@ describe("sendMessage", () => {
     const deps = setup(HOURLY_LIMIT);
     expect(await sendMessage(valid, deps)).toEqual({ status: "busy" });
     expect(deps.repository.save).not.toHaveBeenCalled();
+    expect(deps.notifier.notify).not.toHaveBeenCalled();
   });
 
-  it("still succeeds when only the mail fails", async () => {
+  it("still notifies when the storage is down", async () => {
     const deps = setup();
-    deps.notifier.notify.mockRejectedValue(new Error("mail"));
+    deps.repository.countSince.mockRejectedValue(new Error("db"));
     expect(await sendMessage(valid, deps)).toEqual({ status: "sent" });
+    expect(deps.notifier.notify).toHaveBeenCalledOnce();
     expect(deps.reportError).toHaveBeenCalledOnce();
   });
 
-  it("fails, without mail, when the message cannot be stored", async () => {
+  it("fails when the owner was not notified", async () => {
     const deps = setup();
-    deps.repository.save.mockRejectedValue(new Error("db"));
-    await expect(sendMessage(valid, deps)).rejects.toThrow("db");
-    expect(deps.notifier.notify).not.toHaveBeenCalled();
+    deps.notifier.notify.mockRejectedValue(new Error("telegram"));
+    await expect(sendMessage(valid, deps)).rejects.toThrow("telegram");
   });
 });
 

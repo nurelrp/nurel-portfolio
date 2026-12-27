@@ -10,23 +10,28 @@ import {
   type MessageInput,
 } from "@/domain/message";
 
-type Props = { chatUrl: string; saveCopy: (input: MessageInput) => Promise<void> };
+type Props = { chatUrl: string; deliver: (input: MessageInput) => Promise<boolean> };
 
-export function ContactForm({ chatUrl, saveCopy }: Props) {
+export function ContactForm({ chatUrl, deliver }: Props) {
   const [errors, setErrors] = useState<MessageErrors>({});
-  const [link, setLink] = useState("");
+  const [sending, setSending] = useState(false);
+  // null until sent; then an empty string, or a chat link when the site could not deliver.
+  const [link, setLink] = useState<string | null>(null);
+  // State updates too late to stop the second click of a double click.
+  const busy = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (link) done.current?.focus();
+    if (link !== null) done.current?.focus();
   }, [link]);
   useEffect(() => {
     form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }, [errors]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy.current) return;
     const data = new FormData(event.currentTarget);
     const field = (name: string) => String(data.get(name) ?? "");
     // People do not see this field, only bots fill it in.
@@ -41,20 +46,27 @@ export function ContactForm({ chatUrl, saveCopy }: Props) {
     setErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    // Opened right in the click: browsers block windows that appear later.
-    const url = chatLink(chatUrl, message);
-    window.open(url, "_blank", "noopener");
-    setLink(url);
-    saveCopy(message).catch(() => {});
+    busy.current = true;
+    setSending(true);
+    const delivered = await deliver(message).catch(() => false);
+    busy.current = false;
+    setSending(false);
+    setLink(delivered ? "" : chatLink(chatUrl, message));
   }
 
-  if (link)
+  if (link !== null)
     return (
       <div className="done" ref={done} tabIndex={-1} role="status">
-        <p>Остался один шаг: нажмите «Отправить» в WhatsApp, и заявка придёт мне.</p>
-        <p>
-          Не открылся? <a href={link} target="_blank" rel="noopener">Открыть WhatsApp</a>
-        </p>
+        {link ? (
+          <>
+            <p>Остался один шаг: отправьте заявку в WhatsApp. Текст уже готов.</p>
+            <p>
+              <a className="btn" href={link} target="_blank" rel="noopener">Открыть WhatsApp</a>
+            </p>
+          </>
+        ) : (
+          <p>Спасибо, заявка у меня. Отвечу по контакту, который вы оставили.</p>
+        )}
       </div>
     );
 
@@ -99,8 +111,7 @@ export function ContactForm({ chatUrl, saveCopy }: Props) {
         <label htmlFor="website">Не заполняйте</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <button className="btn">Отправить в WhatsApp</button>
-      <p className="hint">Откроется WhatsApp с готовым текстом.</p>
+      <button className="btn" aria-disabled={sending}>{sending ? "Отправляю…" : "Отправить"}</button>
     </form>
   );
 }

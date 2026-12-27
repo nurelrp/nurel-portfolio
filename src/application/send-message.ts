@@ -13,9 +13,13 @@ type Dependencies = {
   now?: () => Date;
 };
 
-/** Protects the database and the mail quota if somebody floods the form. */
+/** Protects the owner's phone if somebody floods the form. */
 export const HOURLY_LIMIT = 20;
 
+/**
+ * "Sent" means the owner was notified. Storage only keeps a copy,
+ * so its failure is reported and does not stop the message.
+ */
 export async function sendMessage(
   raw: MessageInput,
   { repository, notifier, reportError, now = () => new Date() }: Dependencies,
@@ -24,15 +28,13 @@ export async function sendMessage(
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
   const hourAgo = new Date(now().getTime() - 60 * 60 * 1000);
-  if ((await repository.countSince(hourAgo)) >= HOURLY_LIMIT) return { status: "busy" };
-
-  await repository.save(message);
-
-  // The message is already stored, so a mail failure must not look like a lost message.
   try {
-    await notifier.notify(message);
+    if ((await repository.countSince(hourAgo)) >= HOURLY_LIMIT) return { status: "busy" };
+    await repository.save(message);
   } catch (error) {
     reportError(error);
   }
+
+  await notifier.notify(message);
   return { status: "sent" };
 }

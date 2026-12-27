@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "telegram": "node scripts/connect-telegram.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
