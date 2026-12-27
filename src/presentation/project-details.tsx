@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import type { Project } from "@/domain/portfolio";
 import { Clip } from "./clip";
 import { IphoneGuide } from "./iphone-guide";
-import { PLAIN } from "./plain";
 
 type Props = { project: Project; next: Project };
 
@@ -14,7 +13,7 @@ export function ProjectDetails({ project, next }: Props) {
     <main>
       <div className="about">
         <div>
-          <Link className="back" href={PLAIN ? "/#work" : `/#show-${id}`}>← Все проекты</Link>
+          <Link className="back" href={`/#show-${id}`}>← Все проекты</Link>
           <h1>{title}</h1>
           <p>{summary}</p>
           <p className="tech">{tech.join(", ")}</p>

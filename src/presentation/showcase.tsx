@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Profile, Project } from "@/domain/portfolio";
 import { anchorOf, planShow } from "@/domain/show";
-import { PLAIN } from "./plain";
 
 type Props = { profile: Profile; projects: Project[] };
 
@@ -22,7 +21,7 @@ export function Showcase({ profile, projects }: Props) {
 
   useLayoutEffect(() => {
     const element = root.current;
-    if (!element || PLAIN) return;
+    if (!element) return;
     let stop: (() => void) | undefined;
     let gone = false;
     const start = (run: StartPhone) => {
@@ -43,7 +42,7 @@ export function Showcase({ profile, projects }: Props) {
   }, [projects]);
 
   return (
-    <header ref={root} className="show" id="top" data-flat={PLAIN ? "" : undefined} style={{ height: `calc(${plan.total + 1} * 100lvh)` }}>
+    <header ref={root} className="show" id="top" style={{ height: `calc(${plan.total + 1} * 100lvh)` }}>
       <div className="show-area" id="work" style={{ top: at(1), bottom: "150lvh" }} />
       {projects.map(({ id }, index) => (
         <span key={id} className="show-anchor" id={`show-${id}`} style={{ top: at(index + 1) }} />

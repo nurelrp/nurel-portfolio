@@ -206,8 +206,6 @@ nav{view-transition-name:menu}::view-transition-group(menu){z-index:5}
   .peek .leo{animation:peek linear backwards;animation-timeline:view(block);animation-range:entry 0% cover 34%}
  }
 }
-/* The version without scroll animation. */
-[data-plain] :is(.cv,.end,.next)::before,[data-plain] :is(.services svg,.shots img,.shots video,.grid a,section h2,.end h2,.row,.field,.kinds,.how .btn,.iphone .lead,.shots li,.end li,.services li,.how li,.peek .leo){animation:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* "Print" gives a one or two page CV: name, contacts, resume, projects. */
