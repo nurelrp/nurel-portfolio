@@ -1,0 +1,36 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Нурэл Мамытов: вариант 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel=stylesheet><style>
+@property --t{syntax:"<color>";inherits:true;initial-value:#f7c77e}
+*{margin:0;box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}body{--t:#f7c77e;background:var(--t);transition:--t .9s;color:#17191f;font:400 18px/1.5 "Golos Text",sans-serif;overflow-x:clip}a{color:inherit;text-decoration:none}img{display:block}:focus-visible{outline:3px solid #17191f;outline-offset:4px}
+nav{display:flex;align-items:center;gap:28px;padding:20px 3.4vw;font-weight:600;position:relative;z-index:5}nav img{width:54px}nav a:first-child{margin-right:auto}
+.hero{height:max(100svh,680px);display:grid;grid-template-rows:auto auto 1fr auto;overflow:clip}
+h1{font:700 9.1vw/1 Unbounded;letter-spacing:-.055em;white-space:nowrap;text-align:center}
+.wall{--w:42vw;perspective:calc(var(--w)*2);position:relative;cursor:grab;touch-action:pan-y;user-select:none;min-height:260px}.wall:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(calc(var(--w)*.95)) rotateY(var(--a,0deg))}
+.ring a{position:absolute;width:calc(var(--w)*.97);aspect-ratio:16/10;margin:calc(var(--w)*-.303) 0 0 calc(var(--w)*-.485);transform:rotateY(calc(var(--i)*36deg)) translateZ(calc(var(--w)*-1.6));backface-visibility:hidden}.ring img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:20px;pointer-events:none}
+.now{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:10px 3.4vw 32px}.now p{max-width:330px;font-size:19px;line-height:1.4}.mid{text-align:center;min-width:420px}.mid b{display:block;font:500 34px/1.15 Unbounded;letter-spacing:-.04em}.mid span{display:block;margin:4px 0 14px}.r{justify-self:end}
+.b,button{display:inline-block;padding:14px 24px;border:0;border-radius:12px;background:#17191f;color:#fff;font:600 18px/1.4 "Golos Text";cursor:pointer}button{padding:14px 18px;background:#fff;color:#17191f}
+section{background:#fff;padding:100px 3.4vw}h2{font:700 clamp(34px,5vw,68px)/1.05 Unbounded;letter-spacing:-.055em}
+.l{margin-top:44px}.l a{display:grid;grid-template-columns:5fr 6fr 130px;gap:24px;align-items:center;padding:18px 0;border-top:2px solid #17191f;position:relative;transition:padding .4s cubic-bezier(.16,1,.3,1),background .4s}.l a:hover{z-index:3;padding-inline:24px;background:var(--c)}.l b{font:500 clamp(24px,2.9vw,40px)/1.15 Unbounded;letter-spacing:-.045em}.l small{font-size:17px;text-align:right}.l img{position:absolute;right:170px;top:50%;width:270px;height:170px;object-fit:cover;object-position:top;border-radius:14px;translate:0 -50%;scale:.7;opacity:0;pointer-events:none;z-index:2;rotate:-4deg;transition:.35s cubic-bezier(.16,1,.3,1)}.l a:hover img{opacity:1;scale:1}
+.cv{padding-top:0;display:grid;grid-template-columns:5fr 7fr}.cv dt{font-weight:600}.cv dd{margin:0 0 26px;font-size:clamp(20px,1.8vw,25px);line-height:1.38}
+.end{padding:100px 3.4vw;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}.end h2{font-size:clamp(40px,7.6vw,110px)}
+@media(max-width:760px){.wall{--w:116vw}h1{font-size:14.2vw;white-space:normal;text-align:left;padding:0 20px}nav,.now,section,.end{padding-inline:20px}nav{gap:18px;font-size:16px}.now{display:block;padding-bottom:26px}.now>p{display:none}.mid{min-width:0}.mid b{font-size:27px}.r{margin-top:14px;display:flex;justify-content:center;gap:8px}section{padding-block:76px}.l a{grid-template-columns:1fr auto;gap:4px 12px}.l p{grid-column:1/-1;grid-row:2}.l img{display:none}.cv{display:block;padding-top:0}.cv dl{margin-top:28px}}
+@media(prefers-reduced-motion:no-preference){@keyframes up{from{translate:0 50%;opacity:0}}@keyframes z{from{scale:.55;opacity:0}}h1{animation:up 1s cubic-bezier(.16,1,.3,1) backwards}.wall{animation:z 1.3s cubic-bezier(.16,1,.3,1) .15s backwards}@supports(animation-timeline:view()){@keyframes in{from{translate:0 60px;opacity:.15}}.l a,h2,dl div{animation:in linear backwards;animation-timeline:view();animation-range:entry 0% cover 20%}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style><header class=hero><nav><a href="#top" aria-label="Нурэл"><img id=logo alt=""></a><a href="#work">Проекты</a><a href="#cv">CV</a><a href="#msg">Написать</a></nav><h1>Нурэл Мамытов</h1>
+<div class=wall id=wall><div class=ring id=ring></div></div>
+<div class=now><p>Начинающий мобильный разработчик. Делаю сайты, приложения и игры.</p><div class=mid><b id=t></b><span id=k></span><a class=b id=open>Открыть проект</a></div><div class=r><button id=prev aria-label="Предыдущий проект">←</button> <button id=next aria-label="Следующий проект">→</button> <a class=b href="#msg">Написать</a></div></div></header>
+<section id=work><h2>Все проекты</h2><div class=l id=l></div></section><section class=cv id=cv><h2>Резюме</h2><dl id=c></dl></section><footer class=end id=msg><h2>Есть задача?</h2><a class=b href="http://127.0.0.1:4173/#msg">Написать</a></footer>
+<script src=data.js></script><script>
+const $=id=>document.getElementById(id),O=[4,0,5,3,7,1,6,2,8,9],T=['#f7c77e','#c9dcff','#f3a59b','#b6e0fb','#ffdf7e','#cdc4ff','#9fdcbb','#dccbff','#cfe6c8','#f6b98c'],url=p=>'http://127.0.0.1:4173/projects/'+P[p][0],N=O.length;
+$('logo').src=LOGO;$('ring').innerHTML=O.map((p,i)=>`<a href="${url(p)}" draggable=false tabindex=-1 aria-hidden=true style="--i:${i}"><img src="${img(P[p][0])}" alt="" draggable=false></a>`).join('');
+$('l').innerHTML=O.map((p,i)=>`<a href="${url(p)}" style="--c:${T[i]}"><b>${P[p][1]}</b><p>${P[p][2]}</p><small>${P[p][3]}</small><img src="${img(P[p][0])}" alt=""></a>`).join('');$('c').innerHTML=CV.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let a=0,goal=0,down=null,moved=0,cur=-1,idle=0,frame=0;
+const show=i=>{if(i===cur)return;cur=i;const p=P[O[i]];$('t').textContent=p[1];$('k').textContent=p[3]+', '+p[4];$('open').href=url(O[i]);document.body.style.setProperty('--t',T[i])};
+const draw=()=>{frame=0;a+=(goal-a)*(calm?1:.09);if(Math.abs(goal-a)<.02)a=goal;$('ring').style.setProperty('--a',a+'deg');show(((Math.round(-a/36)%N)+N)%N);if(a!==goal)ask()},ask=()=>{frame||=requestAnimationFrame(draw)};
+const turn=d=>{goal=(Math.round(goal/36)+d)*36;idle=0;ask()};$('next').onclick=()=>turn(-1);$('prev').onclick=()=>turn(1);
+const w=$('wall');w.onpointerdown=e=>{down={x:e.clientX,g:goal};moved=0};addEventListener('pointermove',e=>{if(!down)return;moved=Math.abs(e.clientX-down.x);goal=down.g+(e.clientX-down.x)/innerWidth*(innerWidth<760?60:85);idle=0;ask()});
+const up=()=>{if(down){down=null;turn(0)}};addEventListener('pointerup',up);addEventListener('pointercancel',up);w.addEventListener('click',e=>{if(moved>6)e.preventDefault()},true);w.addEventListener('dragstart',e=>e.preventDefault());
+if(!calm)setInterval(()=>{if(!down&&!document.hidden&&scrollY<innerHeight*.5&&!w.matches(':hover')&&++idle>=4)turn(-1)},1000);
+draw();
+</script></html>
