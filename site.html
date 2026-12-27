@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Портфолио Нурэла Мамытова</title>
+<meta name="claude:search" content="Личный сайт Нурэла Мамытова, портфолио и резюме (CV) в одном, черновик. Светлая страница с портретом на цветном свечении, 3D-лента проектов, разделы резюме и кнопки связи.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--b:#7a2bd6;--on:#fff;--ink:#17101f;--dim:#574c63;--line:#ddd3e4;--glow:radial-gradient(circle at 62% 34%,#ffb35c 0 14%,transparent 38%),radial-gradient(circle at 84% 58%,#ff5f7a 0 12%,transparent 40%),radial-gradient(circle at 36% 66%,#a07bff 0 12%,transparent 40%)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.55 Geologica,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:4px;border-radius:8px}
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;gap:28px;align-items:center;padding:14px max(4vw,20px);background:linear-gradient(var(--bg) 30%,transparent)}
+nav a{text-decoration:none;font-size:16px;padding:10px 0}
+nav a:first-child{margin-right:auto;font-weight:600}
+nav a:hover{color:var(--b)}
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(4vw,20px) 7vh;overflow:hidden}
+#face{position:absolute;bottom:0;right:5vw;height:88%;clip-path:inset(0 2px 3px 2px);translate:calc(var(--px,0)*-10px) 0;--m1:66%;--m2:97%;-webkit-mask:linear-gradient(#000 var(--m1),transparent var(--m2)),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 var(--m1),transparent var(--m2)),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+.hero::before,.end::before{content:"";position:absolute;inset:-5% -10% 0 30%;filter:blur(70px);background:var(--glow)}
+.hero::before{translate:calc(var(--px,0)*46px) calc(var(--py,0)*34px)}
+.hero>div{position:relative;z-index:1}
+h1,h2{font-weight:400;letter-spacing:-.055em;line-height:.96}
+h1{font-size:clamp(56px,10.6vw,176px);margin-left:-.05em}
+.hero p{font-size:22px;line-height:1.45;max-width:21em;margin:26px 0 30px;color:var(--ink)}
+.btn{display:inline-block;padding:16px 28px;border-radius:99px;background:var(--b);color:var(--on);font-weight:600;text-decoration:none;margin-right:10px}
+.btn.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--dim)}
+h2{font-size:clamp(44px,7vw,112px)}
+section{position:relative;padding:13vh 0 0}
+section>h2,dl{margin-inline:max(4vw,20px)}
+.rail{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:56px max(calc(50vw - 380px),8vw) 80px}
+.slot{flex:0 0 min(760px,84vw);scroll-snap-align:center;perspective:1500px}
+.card{aspect-ratio:16/10;border-radius:26px;padding:32px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;transform:rotateY(calc(var(--t,0)*-32deg)) translateZ(calc(var(--d,0)*-220px));color:#fff;--c1:#ffbd6b;--c2:#ff5a36;--c3:#4d0f1c;background:radial-gradient(110% 130% at var(--x) 0,var(--c1),var(--c2) 42%,var(--c3) 92%);box-shadow:0 50px 70px -45px var(--c2)}
+.slot:nth-child(2) .card{--c1:#ff9fc0;--c2:#f0346c;--c3:#470b2c}
+.slot:nth-child(3) .card{--c1:#c3a6ff;--c2:#7a2bd6;--c3:#260b4d}
+.card::before{content:"";position:absolute;width:62%;aspect-ratio:1;border-radius:50%;right:-8%;top:-16%;background:radial-gradient(circle at 32% 28%,#fff,var(--c1) 18%,var(--c2) 54%,var(--c3) 100%);box-shadow:-24px 50px 80px color-mix(in srgb,var(--c3) 55%,transparent)}
+.slot:nth-child(2) .card::before{border-radius:22%;transform:rotate(24deg);right:4%;top:-6%;width:50%}
+.slot:nth-child(3) .card::before{width:80%;right:12%;top:-86%}
+.card::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,var(--c3) 78%)}
+.card>*{position:relative;z-index:1}
+h3{font-weight:400;font-size:clamp(30px,4vw,54px);letter-spacing:-.045em;line-height:1.05}
+.card p{margin-top:10px;max-width:32em}
+.btns{position:absolute;right:max(4vw,20px);top:calc(13vh + 1vw);display:flex;gap:10px}
+button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
+.btns button{width:52px;height:52px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dim);font-size:22px}
+dl{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+dt,dd{border-top:1px solid var(--line);padding:30px 24px 34px 0}
+dt{font-size:20px;color:var(--b)}
+dd{font-size:clamp(21px,2vw,28px);font-weight:300;line-height:1.4}
+.end{position:relative;isolation:isolate;overflow:hidden;margin:14vh 0 0!important;padding:14vh max(4vw,20px) 9vh}
+.end::before{z-index:-1;inset:28% -10% -50% 20%;opacity:.75}
+.end ul{list-style:none;padding:0;margin-top:44px}
+.end li a{display:flex;justify-content:space-between;gap:20px;align-items:baseline;text-decoration:none;padding:20px 0;border-bottom:1px solid #17101f40;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.03em}
+.end li span{font-size:17px;letter-spacing:0;color:var(--ink)}
+.end li a:hover{color:var(--b)}
+h1 span{display:block}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes drift{to{transform:translate(-5%,4%) scale(1.12)}}
+ .hero::before,.end::before{animation:drift 9s ease-in-out infinite alternate;transition:translate 1s cubic-bezier(.16,1,.3,1)}
+ #face{transition:translate 1s cubic-bezier(.16,1,.3,1)}
+ @keyframes rise{from{translate:0 .3em}}
+ h1 span,.hero p,.hero .btn{animation:rise 1.1s cubic-bezier(.16,1,.3,1) backwards}
+ h1 span+span{animation-delay:.12s}.hero p{animation-delay:.28s}.hero .btn{animation-delay:.4s}
+ .btn,.btns button,.end li a{transition:translate .35s cubic-bezier(.16,1,.3,1)}
+ .btn:hover{translate:0 -3px}.end li a:hover{translate:14px 0}
+ @supports(animation-timeline:view()){
+  @keyframes lit{from{opacity:.3;translate:0 36px}}
+  @keyframes away{to{opacity:.15;translate:0 -70px}}
+  section>h2,dt,dd,.end h2,.end li{animation:lit linear backwards;animation-timeline:view();animation-range:entry 0% cover 28%}
+  .hero>div{animation:away linear forwards;animation-timeline:scroll();animation-range:25vh 95vh}
+ }
+}
+@media(max-width:760px){
+ nav{gap:16px}nav a{font-size:15px}
+ .hero{padding-bottom:36px}.hero p{font-size:18px;margin:16px 0 20px}#face{height:60%;top:56px;bottom:auto;right:50%;transform:translateX(50%);--m1:52%;--m2:80%}.hero::before{inset:0 -20% 35%}.end::before{inset:20% -30% -20%}
+ h1{font-size:clamp(50px,17vw,84px)}
+ .btn{padding:14px 20px;font-size:16px;margin-right:6px}
+ .btns{display:none}.rail{gap:16px;padding-block:36px 64px}.card{aspect-ratio:4/5;padding:22px}.card p{font-size:16px}
+ dl{display:block;margin-top:30px}dt{padding:18px 0 4px;font-size:17px}dd{border:0;padding:0 0 22px;font-size:20px}
+}
+@media(max-width:760px) and (max-height:680px){.hero{min-height:540px;padding-bottom:28px}h1{font-size:46px}.hero p{font-size:16px;margin:12px 0 16px}#face{height:46%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transform:none}}
+@media print{@page{margin:14mm}*{animation:none!important}.slot{perspective:none}.card{overflow:visible}h1{margin:0}section>h2,dl{margin-inline:0}.end{margin:0!important;padding:16pt 0 0!important}dt{break-after:avoid}h2{break-after:avoid}.rail{padding-inline:0!important}.hero p{margin:8pt 0}.end li a{padding:5pt 0}.end li span{font-size:11pt}.end ul{margin-top:8pt}:root{--bg:#fff;--ink:#000;--dim:#333;--b:#000;--line:#bbb}nav,#face,.hero::before,.end::before,.hero .btn,.btns,.card::before,.card::after{display:none}.hero{height:auto;min-height:0;padding:0}h1{font-size:34pt}h2{font-size:20pt}section,.end{padding-top:16pt;margin-top:0}.rail{display:block;padding:8pt 4vw}.card{color:#000!important;transform:none;aspect-ratio:auto;background:none;box-shadow:none;padding:6pt 0}h3{font-size:14pt}dl{margin-top:8pt}dt,dd{padding:6pt 0;font-size:11pt}.card p,.hero p,.end li a{font-size:11pt}}
+</style>
+</head>
+<body>
+<nav aria-label="Разделы"><a href="#top">Нурэл</a><a href="#work">Проекты</a><a href="#cv">CV</a><a href="#msg">Написать</a></nav>
+<main>
+<div class="hero" id="top">
+<img id="face" src="%PHOTO%" alt="Нурэл Мамытов, портрет">
+<div><h1><span>Нурэл</span> <span>Мамытов</span></h1><p>Начинающий разработчик. Делаю сайты и приложения вместе с ИИ и проверяю результат сам.</p><a class="btn" href="#msg">Написать</a><a class="btn o" href="#work">Проекты</a></div>
+</div>
+<section id="work"><h2>Проекты</h2>
+<div class="rail" tabindex="0" role="region" aria-label="Лента проектов">
+<div class="slot"><article class="card" style="--x:20%"><h3>Проект 1</h3><p>Место для первого проекта: задача, что сделал я, результат, ссылка.</p></article></div>
+<div class="slot"><article class="card" style="--x:85%"><h3>Проект 2</h3><p>Место для второго проекта: задача, что сделал я, результат, ссылка.</p></article></div>
+<div class="slot"><article class="card" style="--x:50%"><h3>Проект 3</h3><p>Место для третьего проекта: задача, что сделал я, результат, ссылка.</p></article></div>
+</div>
+<div class="btns"><button type="button" aria-label="Предыдущий проект">←</button><button type="button" aria-label="Следующий проект">→</button></div>
+</section>
+<section id="cv"><h2>Резюме</h2>
+<dl>
+<dt>Обо мне</dt><dd>Я начинающий разработчик. Место для рассказа: из какого я города и чем занимаюсь сейчас.</dd>
+<dt>Специальность</dt><dd>Место для специальности: как называется, что изучаю, кем хочу работать.</dd>
+<dt>Интересы</dt><dd>Мне нравится моя работа. Особенно люблю писать мобильные приложения, делать дизайн и игры.</dd>
+<dt>Навыки</dt><dd>Место для навыков: что умею сам, а что делаю вместе с ИИ.</dd>
+<dt>Опыт</dt><dd>Место для опыта: где работал, какая была роль, даты.</dd>
+<dt>Учёба и курсы</dt><dd>Место для учёбы: где учусь, на кого, какие курсы прошёл.</dd>
+<dt>Языки</dt><dd>Место для языков и уровня каждого.</dd>
+</dl></section>
+<div class="end" id="msg"><h2>Есть задача?</h2>
+<ul><li><a href="https://wa.me/996704983111">WhatsApp <span>0704 983 111</span></a></li><li><a href="https://t.me/+996704983111">Telegram <span>0704 983 111</span></a></li><li><a href="https://www.instagram.com/nurelmamytov_/">Instagram <span>@nurelmamytov_</span></a></li></ul></div>
+</main>
+<script>
+{
+const hero = document.querySelector('.hero'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+/* The glow leans towards the cursor, the portrait slightly away from it. */
+hero.addEventListener('pointermove', e => { if (calm.matches || e.pointerType !== 'mouse') return; hero.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3)); hero.style.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, {passive:true});
+
+/* Projects: cards sit on a curve; the one in the centre faces the viewer. */
+const rail = document.querySelector('.rail'), cards = [...rail.children];
+const bend = () => { const mid = rail.scrollLeft + rail.clientWidth / 2; for (const c of cards) { const k = Math.max(-1, Math.min(1, (c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth)); c.style.setProperty('--t', k); c.style.setProperty('--d', Math.abs(k)); } };
+rail.addEventListener('scroll', bend, {passive:true}); addEventListener('resize', bend); bend();
+let snap; const go = n => { const mid = rail.scrollLeft + rail.clientWidth / 2, at = c => c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2; const cur = cards.reduce((b, c, i) => Math.abs(at(c) - mid) < Math.abs(at(cards[b]) - mid) ? i : b, 0); const to = cards[Math.max(0, Math.min(cards.length - 1, cur + n))]; /* turning cards re-trigger snapping, which would cancel the glide */ rail.style.scrollSnapType = 'none'; clearTimeout(snap); snap = setTimeout(() => rail.style.scrollSnapType = '', 1100); const left = at(to) - rail.clientWidth / 2, from = rail.scrollLeft; rail.scrollTo({left, behavior:calm.matches ? 'auto' : 'smooth'}); setTimeout(() => { if (rail.scrollLeft === from) rail.scrollTo({left, behavior:'instant'}); }, 350); };
+const [prev, next] = document.querySelectorAll('.btns button'); prev.onclick = () => go(-1); next.onclick = () => go(1);
+rail.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1); } });
+
+}
+</script>
+</body>
+</html>
