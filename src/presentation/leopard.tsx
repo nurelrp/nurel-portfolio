@@ -15,7 +15,7 @@ const DARK = [
   "M176 214L190 238L180 262L166 240Z", "M158 284L176 292L168 318L150 308Z",
 ];
 const INK = "#1b2430";
-const ICE = "#7fc3e8";
+const ICE = "#74d1ff";
 
 function Half({ mirrored = false }: { mirrored?: boolean }) {
   return (

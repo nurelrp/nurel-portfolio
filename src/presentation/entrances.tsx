@@ -21,6 +21,11 @@ export function Entrances() {
       },
       { rootMargin: "0px 0px -16% 0px" },
     );
+    // Endless movements run only in a section that is on the screen: the 3D phone needs the power.
+    const awake = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) target.toggleAttribute("data-asleep", !isIntersecting);
+    });
+    for (const section of document.querySelectorAll("#offer,.steps,.end")) awake.observe(section);
     // A part that went back below the screen is ready to play again.
     const reset = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting, boundingClientRect } of entries)
@@ -34,6 +39,7 @@ export function Entrances() {
     return () => {
       observer.disconnect();
       reset.disconnect();
+      awake.disconnect();
     };
   }, []);
   return null;

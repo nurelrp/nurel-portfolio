@@ -5,7 +5,7 @@ import { clamp, eager, Follower, mix, outExpo, soft } from "./easing";
 import { createPhone, createStudio, createTexture, PHONE_HEIGHT } from "./model";
 import { calm, leopardScreen, projectScreen } from "./screens";
 
-const LIGHT = { base: "#a9daf4", glow: "#e6f5fd" };
+const LIGHT = { base: "#2aa9ff", glow: "#9fe0ff" };
 const DISTANCE = 9;
 const FOV = 26;
 /** Height of the world that fits on the screen. */

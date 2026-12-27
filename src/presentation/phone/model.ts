@@ -47,7 +47,7 @@ export function createPhone() {
   };
   const front = DEPTH / 2, behind = -DEPTH / 2;
   const metal = new THREE.MeshStandardMaterial({ color: "#b9c6d2", metalness: 1, roughness: 0.24 });
-  const paint = new THREE.MeshPhysicalMaterial({ color: "#17456b", roughness: 0.32, metalness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.25 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: "#1238b8", roughness: 0.32, metalness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.25 });
   const dark = new THREE.MeshPhysicalMaterial({ color: "#04060a", roughness: 0.08, clearcoat: 1 });
 
   put(slab(WIDTH, HEIGHT, RADIUS, DEPTH, 0.022, metal), 0, 0, 0);

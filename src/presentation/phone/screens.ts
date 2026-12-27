@@ -52,7 +52,7 @@ export function leopardScreen(canvas: HTMLCanvasElement, still: boolean, power: 
       g.fillRect(0, 0, width, height);
       if (!face || power() <= 0) return true;
       g.globalAlpha = power();
-      g.fillStyle = "#7cc6ee";
+      g.fillStyle = "#1c49e0";
       g.fillRect(0, 0, width, height);
       const scale = (width * 1.02) / 512;
       g.save();
