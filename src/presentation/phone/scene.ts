@@ -67,7 +67,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   const scenes = [...box.querySelectorAll<HTMLElement>(".scene")];
   const list = box.querySelector<HTMLElement>(".show-list")!;
   const links = [...list.querySelectorAll("a")];
-  const names = [...box.querySelectorAll<HTMLElement>(".intro h1 span")];
+  const name = box.querySelector<HTMLElement>(".name")!;
   const colors = stages.map((show) => ({ base: new THREE.Color((show ?? LIGHT).base), glow: new THREE.Color((show ?? LIGHT).glow) }));
 
   const { canvas, renderer, world, camera, lights, phone, display, state, screens, warm } = (stageOnce ??= buildStage(stages, still));
@@ -192,7 +192,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
 
     moveText(stage, next, still ? turn : raw, beat);
     const apart = soft(clamp((position - 0.02) / 0.7)) * 46;
-    if (!still) names.forEach((name, index) => (name.style.transform = `translateX(${(index ? 1 : -1) * apart}vw)`));
+    if (!still) name.style.transform = `translateX(${-apart}vw)`;
     const listed = clamp((Math.min(position - plan.starts[1], plan.starts[last] - TURN * 0.75 - position) + 0.2) / 0.2);
     list.style.opacity = String(listed);
     list.style.visibility = listed ? "visible" : "hidden";

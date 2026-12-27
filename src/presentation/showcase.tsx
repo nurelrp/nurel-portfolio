@@ -49,9 +49,11 @@ export function Showcase({ profile, projects }: Props) {
       ))}
         <div className="show-view">
           <div className="scene intro">
-            <h1>
-              <span>{profile.firstName}</span> <span>{profile.lastName}</span>
-            </h1>
+            <div className="name">
+              <p>{profile.role}</p>
+              {/* The last name is only for the printed CV. */}
+              <h1><span>{profile.firstName}</span> <b>{profile.lastName}</b></h1>
+            </div>
             <img className="show-logo" src="/logo.svg" alt="" width={300} height={300} loading="lazy" />
             <div className="sub">
               <p>{profile.intro}</p>

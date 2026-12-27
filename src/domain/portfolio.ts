@@ -39,6 +39,7 @@ export type ContactLink = { label: string; value: string; url: string };
 export type Profile = {
   firstName: string;
   lastName: string;
+  role: string;
   intro: string;
   resume: ResumeEntry[];
   contacts: ContactLink[];

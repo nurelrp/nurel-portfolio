@@ -2,6 +2,7 @@ import { offer } from "@/infrastructure/offer";
 import { profile } from "@/infrastructure/profile";
 import { projects } from "@/infrastructure/projects";
 import { ContactForm } from "@/presentation/contact-form";
+import { Entrances } from "@/presentation/entrances";
 import { Nav } from "@/presentation/nav";
 import { PageTransition } from "@/presentation/page-transition";
 import { ProjectGrid } from "@/presentation/project-grid";
@@ -28,7 +29,7 @@ export default function Page() {
           <h2>Что сделаю для вас</h2>
           <ServiceList services={offer.services} />
         </section>
-        <section className="how">
+        <section className="how steps">
           <h2>Как идёт работа</h2>
           <ol>
             {offer.steps.map(({ title, text }) => (
@@ -67,6 +68,7 @@ export default function Page() {
             </ul>
           </div>
         </div>
+        <Entrances />
       </main>
       </PageTransition>
     </>

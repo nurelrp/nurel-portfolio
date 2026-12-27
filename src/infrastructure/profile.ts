@@ -3,7 +3,8 @@ import type { Profile } from "@/domain/portfolio";
 export const profile: Profile = {
   firstName: "Нурэл",
   lastName: "Мамытов",
-  intro: "Мобильный разработчик. Делаю сайты, приложения и игры.",
+  role: "Мобильный разработчик",
+  intro: "Делаю сайты, приложения и игры.",
   resume: [
     {
       title: "Обо мне",
