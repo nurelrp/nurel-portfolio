@@ -7,7 +7,7 @@ const shots = {
   "numo-1": S + "numo-game.jpg", "numo-2": S + "numo-map.jpg",
   "moneta-1": S + "moneta-p.png", "arithmetix-1": S + "arithmetix-p.png",
   "lingiraf-1": S + "lingiraf-p.png", "ustat-1": S + "ustat-p.png",
-  "kochoor-1": koch + "foto/all.png", "kochoor-2": koch + "foto/batyr.png", "kochoor-3": koch + "obrazcy/manas-stalo.jpg",
+  "nomad-battle-1": koch + "foto/all.png", "nomad-battle-2": koch + "foto/batyr.png", "nomad-battle-3": koch + "obrazcy/manas-stalo.jpg",
   "dvoika-1": dvoika + "2-pogonya.jpg", "dvoika-2": dvoika + "3-otmazki.jpg", "dvoika-3": dvoika + "4-pobeda.jpg", "dvoika-4": dvoika + "5-telefon.jpg",
   "gol-1": gol + "match.jpg", "gol-2": gol + "results.jpg", "gol-3": gol + "mobile.jpg", "gol-4": gol + "table.jpg",
   "demo-1": demo + "delivery.jpg", "demo-2": demo + "shop.jpg", "demo-3": demo + "admin.jpg", "demo-4": demo + "clinic.jpg",

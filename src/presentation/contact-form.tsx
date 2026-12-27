@@ -29,6 +29,17 @@ export function ContactForm({ chatUrl, deliver }: Props) {
     form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }, [errors]);
 
+  // "Заказать" on a service card also chooses the kind of work in the form.
+  useEffect(() => {
+    const choose = ({ target }: MouseEvent) => {
+      const kind = target instanceof Element && target.closest<HTMLElement>("a[data-kind]")?.dataset.kind;
+      const option = kind && form.current?.querySelector<HTMLInputElement>(`input[name=kind][value="${kind}"]`);
+      if (option) option.checked = true;
+    };
+    document.addEventListener("click", choose);
+    return () => document.removeEventListener("click", choose);
+  }, []);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;

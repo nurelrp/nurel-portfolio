@@ -86,7 +86,7 @@ export function Showcase({ profile, projects }: Props) {
           <div className="show-phone" aria-hidden="true" />
           <ul className="show-list">
             {projects.map(({ id, title, show }) => (
-              <li key={id}><a href={`#show-${id}`}>{show.label ?? title}</a></li>
+              <li key={id}><a href={`#show-${id}`}><span>{show.label ?? title}</span></a></li>
             ))}
           </ul>
         </div>

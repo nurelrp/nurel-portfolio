@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
+import type { MessageKind } from "@/domain/message";
 import type { Service } from "@/domain/portfolio";
+
+/** The form opens with this kind already chosen. */
+const KIND: Record<Service["id"], MessageKind> = { app: "Приложение", site: "Сайт", game: "Игра" };
 
 // Drawn like the leopard: thick ink outline, white, ice blue.
 const PICTURES: Record<Service["id"], ReactNode> = {
@@ -44,7 +48,10 @@ export function ServiceList({ services }: { services: Service[] }) {
           {PICTURES[id]}
           <div>
             <h3>{title}</h3>
-            <p>{text}</p>
+            <div className="order">
+              <p>{text}</p>
+              <a className="btn" href="#msg" data-kind={KIND[id]}>Заказать</a>
+            </div>
           </div>
         </li>
       ))}
