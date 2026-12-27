@@ -12,6 +12,7 @@ const PICTURES: Record<Service["id"], ReactNode> = {
       <g className="tap"><rect x="56" y="122" width="128" height="40" rx="12" fill="#7fc3e8" /></g>
       <path d="M58 192h122M58 220h84" />
       <rect x="56" y="246" width="128" height="38" rx="12" fill="#1b2430" />
+      <g className="bubble"><path d="M196 84h62a18 18 0 0 1 18 18v30a18 18 0 0 1-18 18h-34l-20 18v-18h-8a18 18 0 0 1-18-18v-30a18 18 0 0 1 18-18z" fill="#fff" /><path d="M208 117l12 12 24-24" fill="none" /></g>
     </svg>
   ),
   site: (
@@ -22,6 +23,7 @@ const PICTURES: Record<Service["id"], ReactNode> = {
       <rect x="170" y="82" width="92" height="80" rx="12" fill="#7fc3e8" />
       <rect x="40" y="140" width="70" height="24" rx="8" fill="#1b2430" />
       <g className="cursor"><path d="M126 120l44 18-19 8-8 19z" fill="#fff" /></g>
+      <g className="rays"><path d="M112 104l-10-14M140 98V80M106 128H88" /></g>
     </svg>
   ),
   game: (
@@ -29,6 +31,7 @@ const PICTURES: Record<Service["id"], ReactNode> = {
       <path d="M92 40h116c46 0 76 46 80 96 2 38-34 56-60 26l-22-26H94l-22 26c-26 30-62 12-60-26 4-50 34-96 80-96z" fill="#fff" />
       <path d="M94 66v44M72 88h44" />
       <g className="press"><circle cx="196" cy="100" r="12" fill="#7fc3e8" /><circle cx="224" cy="76" r="12" fill="#1b2430" /></g>
+      {[60, 128, 176, 244].map((x, i) => <g key={x} className={`bit b${i}`}><rect x={x} y={i % 2 ? 6 : 18} width="18" height="18" rx="4" fill={i % 2 ? "#7fc3e8" : "#fff"} /></g>)}
     </svg>
   ),
 };

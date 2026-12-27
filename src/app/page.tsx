@@ -8,6 +8,7 @@ import { PageTransition } from "@/presentation/page-transition";
 import { ProjectGrid } from "@/presentation/project-grid";
 import { ServiceList } from "@/presentation/service-list";
 import { Showcase } from "@/presentation/showcase";
+import { LetterHeading, Words } from "@/presentation/split-text";
 import { Leopard } from "@/presentation/leopard";
 import { deliverMessage } from "./actions";
 
@@ -26,11 +27,12 @@ export default function Page() {
           <ProjectGrid projects={projects} />
         </section>
         <section id="offer">
-          <h2>Что сделаю для вас</h2>
+          <LetterHeading>Что сделаю для вас</LetterHeading>
           <ServiceList services={offer.services} />
         </section>
         <section className="how steps">
-          <h2>Как идёт работа</h2>
+          <LetterHeading>Как идёт работа</LetterHeading>
+          <div className="track">
           <ol>
             {offer.steps.map(({ title, text }) => (
               <li key={title}>
@@ -39,22 +41,24 @@ export default function Page() {
               </li>
             ))}
           </ol>
+          <div className="runner" aria-hidden="true"><img src="/logo.svg" alt="" width={54} height={54} /></div>
+          </div>
           <a className="btn" href="#msg">Написать о задаче</a>
         </section>
         <section id="cv" className="cv">
-          <h2>Резюме</h2>
+          <LetterHeading>Резюме</LetterHeading>
           <dl>
             {profile.resume.map(({ title, text }) => (
               <div className="row" key={title}>
                 <dt>{title}</dt>
-                <dd>{text}</dd>
+                <dd><Words>{text}</Words></dd>
               </div>
             ))}
           </dl>
         </section>
         <div className="end" id="msg">
           <div className="peek"><Leopard /></div>
-          <h2>Есть задача?</h2>
+          <LetterHeading>Есть задача?</LetterHeading>
           <div className="reach">
             <ContactForm chatUrl={whatsapp.url} deliver={deliverMessage} />
             <ul>
