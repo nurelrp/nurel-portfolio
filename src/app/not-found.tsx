@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="about tone-2">
+    <main className="about">
       <div>
         <h1>Такой страницы нет</h1>
         <p>Возможно, ссылка устарела.</p>

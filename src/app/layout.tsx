@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geologica } from "next/font/google";
+import { Onest } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const geologica = Geologica({ subsets: ["cyrillic", "latin"], variable: "--font" });
+const onest = Onest({ subsets: ["cyrillic", "latin"], variable: "--font" });
 
 const title = "Нурэл Мамытов, мобильный разработчик";
 const description = "Портфолио и резюме: сайты, мобильные приложения и игры. Бишкек.";
@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   description,
   openGraph: { title, description, type: "website", locale: "ru_RU" },
 };
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#a9daf4" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ru" className={geologica.variable} data-scroll-behavior="smooth">
+    <html lang="ru" className={onest.variable} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

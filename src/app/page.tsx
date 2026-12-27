@@ -3,22 +3,22 @@ import { projects } from "@/infrastructure/projects";
 import { ContactForm } from "@/presentation/contact-form";
 import { Hero } from "@/presentation/hero";
 import { Nav } from "@/presentation/nav";
-import { ProjectRail } from "@/presentation/project-rail";
+import { Leopard } from "@/presentation/leopard";
+import { ProjectGrid } from "@/presentation/project-grid";
 import { deliverMessage } from "./actions";
 
 export default function Page() {
   const [whatsapp] = profile.contacts;
   return (
     <>
-      <Nav name={profile.firstName} />
+      <Nav />
       <main>
         <Hero profile={profile} />
         <section id="work">
           <h2>Проекты</h2>
-          <p className="lead">Мои личные проекты. Первые четыре развиваю сейчас. Нажмите на карточку, чтобы узнать больше.</p>
-          <ProjectRail projects={projects} />
+          <ProjectGrid projects={projects} />
         </section>
-        <section id="cv">
+        <section id="cv" className="cv">
           <h2>Резюме</h2>
           <dl>
             {profile.resume.map(({ title, text }) => (
@@ -30,6 +30,7 @@ export default function Page() {
           </dl>
         </section>
         <div className="end" id="msg">
+          <div className="peek"><Leopard /></div>
           <h2>Есть задача?</h2>
           <div className="reach">
             <ContactForm chatUrl={whatsapp.url} deliver={deliverMessage} />

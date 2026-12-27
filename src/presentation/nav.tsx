@@ -9,7 +9,7 @@ const SECTIONS = [
   { id: "msg", label: "Написать" },
 ];
 
-export function Nav({ name }: { name: string }) {
+export function Nav() {
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
@@ -31,8 +31,8 @@ export function Nav({ name }: { name: string }) {
   return (
     <nav aria-label="Разделы">
       <Link href="/#top">
-        <img src="/logo.svg" alt="" width={44} height={44} />
-        {name}
+        <img src="/logo.svg" alt="На главную" width={40} height={40} />
+        <span>бета</span>
       </Link>
       {SECTIONS.map(({ id, label }) => (
         <Link key={id} href={`/#${id}`} aria-current={current === id ? "true" : undefined}>

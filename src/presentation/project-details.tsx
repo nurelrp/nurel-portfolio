@@ -4,13 +4,13 @@ import { ViewTransition, type CSSProperties } from "react";
 import type { Project } from "@/domain/portfolio";
 import { Clip } from "./clip";
 
-type Props = { project: Project; next: Project; tone: number };
+type Props = { project: Project; next: Project };
 
-export function ProjectDetails({ project, next, tone }: Props) {
+export function ProjectDetails({ project, next }: Props) {
   const { id, title, summary, tech, url, androidUrl, features, shots, video } = project;
   return (
     <main>
-      <div className={`about tone-${tone}`}>
+      <div className="about">
         <div>
           <Link className="back" href="/#work">← Все проекты</Link>
           <h1>{title}</h1>
@@ -28,7 +28,7 @@ export function ProjectDetails({ project, next, tone }: Props) {
           )}
         </ViewTransition>
       </div>
-      <section>
+      <section className="inside">
         <h2>Что внутри</h2>
         <dl>
           {features.map(({ title, text }) => (

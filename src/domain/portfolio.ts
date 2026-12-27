@@ -4,7 +4,10 @@ export type Shot = { src: string; caption: string; width: number; height: number
 export type Project = {
   id: string;
   title: string;
+  /** One line for the list of projects. */
+  short: string;
   summary: string;
+  kind: string;
   tech: string[];
   active?: boolean;
   url?: string;

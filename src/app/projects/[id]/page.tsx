@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { profile } from "@/infrastructure/profile";
 import { projects } from "@/infrastructure/projects";
 import { Nav } from "@/presentation/nav";
 import { ProjectDetails } from "@/presentation/project-details";
@@ -25,8 +24,8 @@ export default async function ProjectPage({ params }: Props) {
   if (index < 0) notFound();
   return (
     <>
-      <Nav name={profile.firstName} />
-      <ProjectDetails project={projects[index]} next={projects[(index + 1) % projects.length]} tone={index % 3} />
+      <Nav />
+      <ProjectDetails project={projects[index]} next={projects[(index + 1) % projects.length]} />
     </>
   );
 }
