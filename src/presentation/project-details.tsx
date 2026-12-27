@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 import type { Project } from "@/domain/portfolio";
 import { Clip } from "./clip";
+import { IphoneGuide } from "./iphone-guide";
 
 type Props = { project: Project; next: Project };
 
 export function ProjectDetails({ project, next }: Props) {
-  const { id, title, summary, tech, url, androidUrl, features, shots, video } = project;
+  const { id, title, summary, tech, url, androidUrl, iphone, features, shots, video } = project;
   return (
     <main>
       <div className="about">
@@ -18,6 +19,7 @@ export function ProjectDetails({ project, next }: Props) {
           <p className="tech">{tech.join(", ")}</p>
           {url && <a className="btn" href={url} target="_blank" rel="noopener">Открыть</a>}
           {androidUrl && <a className="btn o" href={androidUrl} target="_blank" rel="noopener">Установить на Android</a>}
+          {iphone && <a className="btn o" href="#iphone">Добавить на айфон</a>}
           {!url && !video && <Link className="btn" href="/#msg">Спросить о проекте</Link>}
         </div>
         <ViewTransition name={`cover-${id}`} share="morph" default="none">
@@ -57,6 +59,7 @@ export function ProjectDetails({ project, next }: Props) {
           })}
         </ul>
       </section>
+      {iphone && url && <IphoneGuide title={title} url={url} />}
       <Link className="next" href={`/projects/${next.id}`}>
         <span>Следующий проект</span> <b>{next.title} →</b>
       </Link>

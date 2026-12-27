@@ -12,6 +12,8 @@ export type Project = {
   active?: boolean;
   url?: string;
   androidUrl?: string;
+  /** The web version has its own icon and can be added to the iPhone Home Screen. */
+  iphone?: boolean;
   features: { title: string; text: string }[];
   shots: Shot[];
   video?: string;

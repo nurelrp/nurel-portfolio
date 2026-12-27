@@ -9,6 +9,7 @@ export const projects: Project[] = [
     summary: "Игра по кыргызским эпосам: короткие бои и книги-комиксы. Сейчас бета.",
     tech: ["JavaScript", "Three.js"],
     url: "https://ala-too.dvoika-game.workers.dev",
+    iphone: true,
     features: [
       { title: "Бой", text: "Ведёшь своего бойца сам: ходишь, бьёшь, делаешь рывок и включаешь суперсилу. Остальные дерутся рядом." },
       { title: "Книги-комиксы", text: "«Манас», «Эр Төштүк» и «Курманжан датка»: по 7 глав и 42 рисунка." },
@@ -31,6 +32,7 @@ export const projects: Project[] = [
     tech: ["JavaScript", "Flutter", "Supabase"],
     active: true,
     url: "https://summa-ten.vercel.app",
+    iphone: true,
     androidUrl: "https://github.com/nurelrp/summa/releases/latest",
     features: [
       { title: "Как играть", text: "Ведёшь пальцем по соседним плиткам, чтобы цепочка дала ровно нужное число." },
@@ -72,6 +74,7 @@ export const projects: Project[] = [
     summary: "Хоррор-прятки в 3D: найди дневник, исправь оценку и не попадись маме. Можно играть с друзьями.",
     tech: ["JavaScript", "Three.js"],
     url: "https://dvoika-server.dvoika-game.workers.dev/play/",
+    iphone: true,
     androidUrl: "https://dvoika-server.dvoika-game.workers.dev/dvoika.apk",
     features: [
       { title: "Задача", text: "Дома мама, в дневнике двойка. Найди ручку, дневник и записку с подписью, исправь оценку и не попадись." },
