@@ -18,7 +18,6 @@ nav a{text-decoration:none;font-size:16px;padding:10px 0}
 nav a:first-child{margin-right:auto;font-weight:600}
 nav a:hover{color:var(--b)}
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(4vw,20px) 7vh;overflow:hidden}
-#face{position:absolute;bottom:0;right:5vw;height:88%;clip-path:inset(0 2px 3px 2px);translate:calc(var(--px,0)*-10px) 0;--m1:66%;--m2:97%;-webkit-mask:linear-gradient(#000 var(--m1),transparent var(--m2)),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 var(--m1),transparent var(--m2)),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
 .hero::before,.end::before{content:"";position:absolute;inset:-5% -10% 0 30%;filter:blur(70px);background:var(--glow)}
 .hero::before{translate:calc(var(--px,0)*46px) calc(var(--py,0)*34px)}
 .hero>div{position:relative;z-index:1}
@@ -30,20 +29,25 @@ h1{font-size:clamp(56px,10.6vw,176px);margin-left:-.05em}
 h2{font-size:clamp(44px,7vw,112px)}
 section{position:relative;padding:13vh 0 0}
 section>h2,dl{margin-inline:max(4vw,20px)}
-.rail{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:56px max(calc(50vw - 380px),8vw) 80px}
-.slot{flex:0 0 min(760px,84vw);scroll-snap-align:center;perspective:1500px}
-.card{aspect-ratio:16/10;border-radius:26px;padding:32px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;transform:rotateY(calc(var(--t,0)*-32deg)) translateZ(calc(var(--d,0)*-220px));color:#fff;--c1:#ffbd6b;--c2:#ff5a36;--c3:#4d0f1c;background:radial-gradient(110% 130% at var(--x) 0,var(--c1),var(--c2) 42%,var(--c3) 92%);box-shadow:0 50px 70px -45px var(--c2)}
-.slot:nth-child(2) .card{--c1:#ff9fc0;--c2:#f0346c;--c3:#470b2c}
-.slot:nth-child(3) .card{--c1:#c3a6ff;--c2:#7a2bd6;--c3:#260b4d}
-.card::before{content:"";position:absolute;width:62%;aspect-ratio:1;border-radius:50%;right:-8%;top:-16%;background:radial-gradient(circle at 32% 28%,#fff,var(--c1) 18%,var(--c2) 54%,var(--c3) 100%);box-shadow:-24px 50px 80px color-mix(in srgb,var(--c3) 55%,transparent)}
-.slot:nth-child(2) .card::before{border-radius:22%;transform:rotate(24deg);right:4%;top:-6%;width:50%}
-.slot:nth-child(3) .card::before{width:80%;right:12%;top:-86%}
-.card::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,var(--c3) 78%)}
-.card>*{position:relative;z-index:1}
-h3{font-weight:400;font-size:clamp(30px,4vw,54px);letter-spacing:-.045em;line-height:1.05}
-.card p{margin-top:10px;max-width:32em}
-.btns{position:absolute;right:max(4vw,20px);top:calc(13vh + 1vw);display:flex;gap:10px}
+.rail{--w:min(760px,84vw,max(420px,(100vh - 290px)*1.27));display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:36px calc(50vw - var(--w)/2) 80px}
+.slot{flex:0 0 var(--w);scroll-snap-align:center;perspective:1500px}
+.card{aspect-ratio:16/12.6;border-radius:26px;display:flex;flex-direction:column;position:relative;overflow:hidden;transform:rotateY(calc(var(--t,0)*-32deg)) translateZ(calc(var(--d,0)*-220px));color:#fff;--c1:#ffbd6b;--c2:#ff5a36;--c3:#4d0f1c;background:linear-gradient(100deg,var(--c3),var(--c2) 240%);box-shadow:0 50px 70px -45px var(--c2)}
+.slot:nth-child(3n+2) .card{--c1:#ff9fc0;--c2:#f0346c;--c3:#470b2c}
+.slot:nth-child(3n) .card{--c1:#c3a6ff;--c2:#7a2bd6;--c3:#260b4d}
+.card img{display:block;width:100%;height:auto;flex:1 1 0;min-height:0;object-fit:cover;object-position:50% 0}
+.card>div{flex:none;padding:22px 28px 26px;display:grid;grid-template-columns:1fr auto;column-gap:24px;align-items:end}
+.card h3,.card p{grid-column:1}
+.card p{margin-top:8px;max-width:34em;line-height:1.45}
+.card .tech{font-size:15px;opacity:.86}
+.go{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:8px;text-align:center}
+.card .alt{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffffb3}
+.on{display:inline-block;vertical-align:middle;margin-left:8px;padding:5px 12px;border-radius:99px;background:#ffffff2e;font-size:14px;letter-spacing:0;line-height:1.3}
+.card a{white-space:nowrap;padding:12px 22px;border-radius:99px;background:#fff;color:#17101f;font-weight:600;text-decoration:none}
+.lead{margin-inline:max(4vw,20px);margin-top:18px;color:var(--dim)}
+h3{font-weight:400;font-size:clamp(28px,3vw,40px);letter-spacing:-.045em;line-height:1.05}
+.btns{align-items:center;position:absolute;right:max(4vw,20px);top:calc(13vh + 1vw);display:flex;gap:10px}
 button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
+#count{margin-right:10px;color:var(--dim)}
 .btns button{width:52px;height:52px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dim);font-size:22px}
 dl{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 dt,dd{border-top:1px solid var(--line);padding:30px 24px 34px 0}
@@ -59,8 +63,7 @@ h1 span{display:block}
 @media(prefers-reduced-motion:no-preference){
  @keyframes drift{to{transform:translate(-5%,4%) scale(1.12)}}
  .hero::before,.end::before{animation:drift 9s ease-in-out infinite alternate;transition:translate 1s cubic-bezier(.16,1,.3,1)}
- #face{transition:translate 1s cubic-bezier(.16,1,.3,1)}
- @keyframes rise{from{translate:0 .3em}}
+  @keyframes rise{from{translate:0 .3em}}
  h1 span,.hero p,.hero .btn{animation:rise 1.1s cubic-bezier(.16,1,.3,1) backwards}
  h1 span+span{animation-delay:.12s}.hero p{animation-delay:.28s}.hero .btn{animation-delay:.4s}
  .btn,.btns button,.end li a{transition:translate .35s cubic-bezier(.16,1,.3,1)}
@@ -74,38 +77,45 @@ h1 span{display:block}
 }
 @media(max-width:760px){
  nav{gap:16px}nav a{font-size:15px}
- .hero{padding-bottom:36px}.hero p{font-size:18px;margin:16px 0 20px}#face{height:60%;top:56px;bottom:auto;right:50%;transform:translateX(50%);--m1:52%;--m2:80%}.hero::before{inset:0 -20% 35%}.end::before{inset:20% -30% -20%}
+ .hero{padding-bottom:36px}.hero p{font-size:18px;margin:16px 0 20px}.hero::before{inset:0 -20% 35%}.end::before{inset:20% -30% -20%}
  h1{font-size:clamp(50px,17vw,84px)}
  .btn{padding:14px 20px;font-size:16px;margin-right:6px}
- .btns{display:none}.rail{gap:16px;padding-block:36px 64px}.card{aspect-ratio:4/5;padding:22px}.card p{font-size:16px}
+ .btns{top:calc(13vh + 4px)}.btns button{display:none}#count{margin:0}.rail{--w:84vw;gap:16px;padding-block:36px 64px}.card{aspect-ratio:auto;height:100%}.card img{flex:none;aspect-ratio:16/10}.card>div{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:18px 20px 22px}.card p{font-size:16px}.go{margin-top:auto;flex-direction:row;flex-wrap:wrap}.card a{padding:11px 18px;font-size:16px}.card .tech{margin-bottom:16px}
  dl{display:block;margin-top:30px}dt{padding:18px 0 4px;font-size:17px}dd{border:0;padding:0 0 22px;font-size:20px}
 }
-@media(max-width:760px) and (max-height:680px){.hero{min-height:540px;padding-bottom:28px}h1{font-size:46px}.hero p{font-size:16px;margin:12px 0 16px}#face{height:46%}}
+@media(max-width:760px) and (max-height:680px){.hero{min-height:540px;padding-bottom:28px}h1{font-size:46px}.hero p{font-size:16px;margin:12px 0 16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transform:none}}
-@media print{@page{margin:14mm}*{animation:none!important}.slot{perspective:none}.card{overflow:visible}h1{margin:0}section>h2,dl{margin-inline:0}.end{margin:0!important;padding:16pt 0 0!important}dt{break-after:avoid}h2{break-after:avoid}.rail{padding-inline:0!important}.hero p{margin:8pt 0}.end li a{padding:5pt 0}.end li span{font-size:11pt}.end ul{margin-top:8pt}:root{--bg:#fff;--ink:#000;--dim:#333;--b:#000;--line:#bbb}nav,#face,.hero::before,.end::before,.hero .btn,.btns,.card::before,.card::after{display:none}.hero{height:auto;min-height:0;padding:0}h1{font-size:34pt}h2{font-size:20pt}section,.end{padding-top:16pt;margin-top:0}.rail{display:block;padding:8pt 4vw}.card{color:#000!important;transform:none;aspect-ratio:auto;background:none;box-shadow:none;padding:6pt 0}h3{font-size:14pt}dl{margin-top:8pt}dt,dd{padding:6pt 0;font-size:11pt}.card p,.hero p,.end li a{font-size:11pt}}
+@media print{main{display:flex;flex-direction:column}#msg{order:1}#cv{order:2}#work{order:3}#msg h2{display:none}.lead{margin:4pt 0 0;font-size:11pt}dl{display:grid;grid-template-columns:1fr 4fr}dd{border-top:1px solid var(--line)!important}.card>div{display:block!important;padding:0!important}.go,.on{display:none!important}.card p{margin:2pt 0!important;max-width:none}.slot{break-inside:avoid}@page{margin:14mm}*{animation:none!important}.slot{perspective:none}.card{overflow:visible}h1{margin:0}section>h2,dl{margin-inline:0}.end{margin:0!important;padding:16pt 0 0!important}dt{break-after:avoid}h2{break-after:avoid}.rail{padding-inline:0!important}.hero p{margin:8pt 0}.end li a{padding:5pt 0}.end li span{font-size:11pt}.end ul{margin-top:8pt}:root{--bg:#fff;--ink:#000;--dim:#333;--b:#000;--line:#bbb}nav,.hero::before,.end::before,.hero .btn,.btns,.card img,#count{display:none}.hero{height:auto;min-height:0;padding:0}h1{font-size:34pt}h2{font-size:20pt}section,.end{padding-top:16pt;margin-top:0}.rail{display:block;padding:8pt 4vw}.card{color:#000!important;transform:none;aspect-ratio:auto;background:none;box-shadow:none;padding:6pt 0}h3{font-size:14pt}dl{margin-top:8pt}dt,dd{padding:5pt 0;font-size:10.5pt;line-height:1.35}.card p,.hero p,.end li a{font-size:10.5pt!important}.card h3{font-size:12.5pt}.card{padding:4pt 0}}
 </style>
 </head>
 <body>
 <nav aria-label="Разделы"><a href="#top">Нурэл</a><a href="#work">Проекты</a><a href="#cv">CV</a><a href="#msg">Написать</a></nav>
 <main>
 <div class="hero" id="top">
-<img id="face" src="%PHOTO%" alt="Нурэл Мамытов, портрет">
 <div><h1><span>Нурэл</span> <span>Мамытов</span></h1><p>Начинающий мобильный разработчик. Делаю сайты и приложения вместе с ИИ и проверяю результат сам.</p><a class="btn" href="#msg">Написать</a><a class="btn o" href="#work">Проекты</a></div>
 </div>
 <section id="work"><h2>Проекты</h2>
+<p class="lead">Мои личные проекты, код пишу вместе с ИИ. Первые четыре развиваю сейчас.</p>
 <div class="rail" tabindex="0" role="region" aria-label="Лента проектов">
-<div class="slot"><article class="card" style="--x:20%"><h3>Проект 1</h3><p>Место для первого проекта: задача, что сделал я, результат, ссылка.</p></article></div>
-<div class="slot"><article class="card" style="--x:85%"><h3>Проект 2</h3><p>Место для второго проекта: задача, что сделал я, результат, ссылка.</p></article></div>
-<div class="slot"><article class="card" style="--x:50%"><h3>Проект 3</h3><p>Место для третьего проекта: задача, что сделал я, результат, ссылка.</p></article></div>
+<div class="slot"><article class="card"><img src="%numo%" alt="Numo: снимок экрана" width="960" height="600"><div><h3>Numo <span class="on">активный</span></h3><p>Головоломка с цифрами: 15 глав, 150 уровней, марафон и задача дня. Есть конструктор уровней и недельная лига.</p><p class="tech">JavaScript, Flutter, Supabase</p><div class="go"><a href="https://summa-ten.vercel.app" target="_blank" rel="noopener" aria-label="Открыть Numo">Открыть</a><a class="alt" href="https://github.com/nurelrp/summa/releases/latest" target="_blank" rel="noopener" aria-label="Скачать Numo для Android">Для Android</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%moneta%" alt="Moneta: снимок экрана" width="960" height="600"><div><h3>Moneta <span class="on">активный</span></h3><p>Цели накоплений, учёт расходов и уроки финансовой грамотности по 2 минуты. На русском, кыргызском и английском.</p><p class="tech">Next.js, Flutter, Supabase</p><div class="go"><a href="https://savely-phi.vercel.app" target="_blank" rel="noopener" aria-label="Открыть Moneta">Открыть</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%arithmetix%" alt="Arithmetix: снимок экрана" width="960" height="600"><div><h3>Arithmetix <span class="on">активный</span></h3><p>Сова Карэн учит считать в уме и на абакусе, по 5 минут в день. Есть серия дней и лига недели.</p><p class="tech">Flutter, Supabase</p><div class="go"><a href="https://arithmetix-phi.vercel.app" target="_blank" rel="noopener" aria-label="Открыть Arithmetix">Открыть</a><a class="alt" href="https://github.com/nurelrp/arithmetix/releases/latest" target="_blank" rel="noopener" aria-label="Скачать Arithmetix для Android">Для Android</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%lingiraf%" alt="Лингираф: снимок экрана" width="960" height="600"><div><h3>Лингираф <span class="on">активный</span></h3><p>Жираф Тилли учит пяти языкам: английскому, кыргызскому, турецкому, корейскому и китайскому. Работает без интернета.</p><p class="tech">Flutter</p><div class="go"><a href="https://nurelrp.github.io/lingiraf/" target="_blank" rel="noopener" aria-label="Открыть Лингираф">Открыть</a><a class="alt" href="https://github.com/nurelrp/lingiraf/releases/latest" target="_blank" rel="noopener" aria-label="Скачать Лингираф для Android">Для Android</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%kochoor%" alt="KOCHOOR: снимок экрана" width="960" height="600"><div><h3>KOCHOOR</h3><p>Игра по кыргызским эпосам: короткие бои и книги-комиксы. Сейчас бета.</p><p class="tech">JavaScript, Three.js</p></div></article></div>
+<div class="slot"><article class="card"><img src="%dvoika%" alt="Двойка: снимок экрана" width="960" height="600"><div><h3>Двойка</h3><p>Хоррор-прятки в 3D: найди дневник, исправь оценку и не попадись маме. Можно играть с друзьями.</p><p class="tech">JavaScript, Three.js</p></div></article></div>
+<div class="slot"><article class="card"><img src="%gol%" alt="Гол-Таблица: снимок экрана" width="960" height="600"><div><h3>Гол-Таблица</h3><p>Футбольный сайт: новости, результаты и таблицы пяти лиг и Лиги чемпионов.</p><p class="tech">Next.js</p><div class="go"><a href="https://football-app-blush-eight.vercel.app" target="_blank" rel="noopener" aria-label="Открыть Гол-Таблица">Открыть</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%ustat%" alt="Ustat: снимок экрана" width="960" height="600"><div><h3>Ustat</h3><p>Площадка, где заказчики находят веб-разработчиков: портфолио и заявки.</p><p class="tech">Next.js, Supabase</p><div class="go"><a href="https://ustat-eight.vercel.app" target="_blank" rel="noopener" aria-label="Открыть Ustat">Открыть</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%demo%" alt="Сайты для бизнеса: снимок экрана" width="960" height="600"><div><h3>Сайты для бизнеса</h3><p>Демо: доставка, магазин, клиника, автосервис и другие. Компании вымышленные.</p><p class="tech">HTML, CSS, JavaScript</p><div class="go"><a href="https://nurel-mamytov.vercel.app" target="_blank" rel="noopener" aria-label="Открыть Сайты для бизнеса">Открыть</a></div></div></article></div>
+<div class="slot"><article class="card"><img src="%9b%" alt="9 «Б»: снимок экрана" width="960" height="600"><div><h3>9 «Б»</h3><p>Мини-сериал для Reels о школе. Анимация собрана кодом.</p><p class="tech">Remotion</p></div></article></div>
 </div>
-<div class="btns"><button type="button" aria-label="Предыдущий проект">←</button><button type="button" aria-label="Следующий проект">→</button></div>
+<div class="btns"><span id="count" aria-live="polite"></span><button type="button" aria-label="Предыдущий проект">←</button><button type="button" aria-label="Следующий проект">→</button></div>
 </section>
 <section id="cv"><h2>Резюме</h2>
 <dl>
-<dt>Обо мне</dt><dd>Мне 16 лет, я из города Ош. В Бишкек приехал учиться и работать. Сейчас учусь в колледже и работаю мобильным разработчиком.</dd>
+<dt>Обо мне</dt><dd>Мне 16 лет. Родом из Оша, живу в Бишкеке: приехал сюда учиться и работать. Сейчас учусь в колледже и работаю мобильным разработчиком.</dd>
 <dt>Опыт</dt><dd>AI LAB. Мобильный разработчик: прохожу практику и работаю в компании.</dd>
 <dt>Учёба</dt><dd>Колледж КНУ, Бишкек. Специальность: автоматизация систем и программирование. Поступил после 9 класса.</dd>
-<dt>Навыки</dt><dd>Мобильная разработка. Сайты и приложения вместе с ИИ, результат проверяю сам.</dd>
+<dt>Навыки</dt><dd>Мобильные приложения: Flutter. Сайты: HTML, CSS, JavaScript, React, Next.js. Базы данных: Supabase. Код пишу вместе с ИИ (Claude), результат проверяю сам.</dd>
 <dt>Языки</dt><dd>Кыргызский родной, русский знаю хорошо, английский учу.</dd>
 <dt>Интересы</dt><dd>Мне нравится моя работа. Особенно люблю писать мобильные приложения, делать дизайн и игры.</dd>
 </dl></section>
@@ -116,14 +126,14 @@ h1 span{display:block}
 {
 const hero = document.querySelector('.hero'), calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-/* The glow leans towards the cursor, the portrait slightly away from it. */
+/* The glow leans towards the cursor. */
 hero.addEventListener('pointermove', e => { if (calm.matches || e.pointerType !== 'mouse') return; hero.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3)); hero.style.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, {passive:true});
 
 /* Projects: cards sit on a curve; the one in the centre faces the viewer. */
 const rail = document.querySelector('.rail'), cards = [...rail.children];
-const bend = () => { const mid = rail.scrollLeft + rail.clientWidth / 2; for (const c of cards) { const k = Math.max(-1, Math.min(1, (c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth)); c.style.setProperty('--t', k); c.style.setProperty('--d', Math.abs(k)); } };
+const count = document.getElementById('count'); const bend = () => { let near = 0, best = 9; const mid = rail.scrollLeft + rail.clientWidth / 2; for (const c of cards) { const k = Math.max(-1, Math.min(1, (c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth)); c.style.setProperty('--t', k); c.style.setProperty('--d', Math.abs(k)); const o = Math.abs(c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth; if (o < best) { best = o; near = cards.indexOf(c); } } const label = near + 1 + ' из ' + cards.length; if (count.textContent !== label) count.textContent = label; };
 rail.addEventListener('scroll', bend, {passive:true}); addEventListener('resize', bend); bend();
-let snap; const go = n => { const mid = rail.scrollLeft + rail.clientWidth / 2, at = c => c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2; const cur = cards.reduce((b, c, i) => Math.abs(at(c) - mid) < Math.abs(at(cards[b]) - mid) ? i : b, 0); const to = cards[Math.max(0, Math.min(cards.length - 1, cur + n))]; /* turning cards re-trigger snapping, which would cancel the glide */ rail.style.scrollSnapType = 'none'; clearTimeout(snap); snap = setTimeout(() => rail.style.scrollSnapType = '', 1100); const left = at(to) - rail.clientWidth / 2, from = rail.scrollLeft; rail.scrollTo({left, behavior:calm.matches ? 'auto' : 'smooth'}); setTimeout(() => { if (rail.scrollLeft === from) rail.scrollTo({left, behavior:'instant'}); }, 350); };
+let snap, aim = -1; const go = n => { const mid = rail.scrollLeft + rail.clientWidth / 2, at = c => c.offsetLeft - rail.offsetLeft + c.offsetWidth / 2; const cur = aim >= 0 ? aim : cards.reduce((b, c, i) => Math.abs(at(c) - mid) < Math.abs(at(cards[b]) - mid) ? i : b, 0); aim = Math.max(0, Math.min(cards.length - 1, cur + n)); const to = cards[aim]; /* turning cards re-trigger snapping, which would cancel the glide */ rail.style.scrollSnapType = 'none'; clearTimeout(snap); snap = setTimeout(() => { rail.style.scrollSnapType = ''; aim = -1; }, 1100); const left = at(to) - rail.clientWidth / 2, from = rail.scrollLeft; rail.scrollTo({left, behavior:calm.matches ? 'auto' : 'smooth'}); setTimeout(() => { if (rail.scrollLeft === from && to === cards[aim]) rail.scrollTo({left, behavior:'instant'}); }, 350); };
 const [prev, next] = document.querySelectorAll('.btns button'); prev.onclick = () => go(-1); next.onclick = () => go(1);
 rail.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1); } });
 
