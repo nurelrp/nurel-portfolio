@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=block" rel=stylesheet><style>
+*{margin:0;box-sizing:border-box}body{width:1360px;background:#e9eef2;color:#1b2430;font:400 18px/1.4 "Golos Text";padding:16px}
+.g{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:100px;gap:14px}.g>*{border-radius:22px;overflow:hidden;position:relative;background:#fff;padding:26px}
+.p{padding:0!important;background-size:cover!important;background-position:top!important}.p b{position:absolute;left:14px;bottom:14px;background:#fff;color:#1b2430;padding:9px 16px;border-radius:11px;font-weight:600;font-size:19px;box-shadow:0 6px 18px -8px #0006}.p b span{font-weight:400;color:#475464;margin-left:8px;font-size:16px}
+h1{font-size:98px;font-weight:700;letter-spacing:-.05em;line-height:.94}.n{display:flex;flex-direction:column;justify-content:space-between}.n p{font-size:23px;max-width:440px}
+.l{background:#9fd6f3!important;display:grid;place-items:center}.l img{width:350px}.k{background:#1b2430!important;color:#fff}.k h2,.t h2{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.05}.k p{font-size:21px;margin-top:8px}.k span{display:inline-block;background:#9fd6f3;color:#1b2430;padding:13px 20px;border-radius:12px;font-weight:600;margin:18px 6px 0 0}
+.i small{color:#33708f;font-size:17px;font-weight:600}.i p{font-size:20px;line-height:1.36;margin-top:6px}
+</style><div class=g id=g></div>
+<script src=data.js></script><script>
+const pos=(c,r)=>`grid-column:span ${c};grid-row:span ${r}`,pr=(i,c,r)=>`<a class=p style="${pos(c,r)};background-image:url(${img(P[i][0])})"><b>${P[i][1]}<span>${P[i][3].toLowerCase()}</span></b></a>`,cv=(i,c,r)=>`<div class=i style="${pos(c,r)}"><small>${CV[i][0]}</small><p>${CV[i][1]}</p></div>`;
+g.innerHTML=`<div class=n style="${pos(8,4)}"><h1>Нурэл<br>Мамытов</h1><p>Начинающий мобильный разработчик. Делаю сайты, приложения и игры.</p></div><div class=l style="${pos(4,4)}"><img src="${LOGO}"></div>`
++pr(4,5,3)+pr(0,4,3)+`<div class=k style="${pos(3,3)}"><h2>Есть задача?</h2><p>Напишите, обсудим.</p><span>Написать</span><span>Telegram</span></div>`
++pr(1,4,3)+pr(5,5,3)+pr(2,3,3)+cv(0,4,2)+cv(1,4,2)+cv(2,4,2)+pr(3,5,3)+pr(7,4,3)+pr(9,3,3)+cv(3,7,2)+cv(4,5,2)+pr(6,6,4)+pr(8,6,4)
+</script>
