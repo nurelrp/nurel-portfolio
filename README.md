@@ -22,5 +22,5 @@ npm test
 ```
 
 Telegram: скопируй `.env.example` в `.env.local`, нажми у бота «Старт»,
-скопируй сообщение @BotFather с ключом, запусти `npm run telegram:key` и перезапусти сайт.
+запусти `PODKLYUCHIT-BOTA.bat`, скопируй ключ у @BotFather и перезапусти сайт.
 Таблица создаётся файлом из `supabase/migrations`.

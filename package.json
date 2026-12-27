@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "telegram": "node scripts/connect-telegram.mjs",
-    "telegram:key": "powershell -NoProfile -Command Get-Clipboard -Raw | node scripts/save-telegram-key.mjs && node scripts/connect-telegram.mjs"
+    "telegram:key": "node scripts/setup-telegram.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
