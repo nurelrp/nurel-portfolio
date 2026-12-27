@@ -1,4 +1,5 @@
-export type Shot = { src: string; caption: string; width: number; height: number };
+/** With a video, `src` is its poster. */
+export type Shot = { src: string; caption: string; width: number; height: number; video?: string };
 
 export type Project = {
   id: string;

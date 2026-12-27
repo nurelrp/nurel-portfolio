@@ -1,6 +1,6 @@
 "use client";
 
-import type { PointerEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { Profile } from "@/domain/portfolio";
 
 /** The glow leans towards the cursor. */
@@ -16,7 +16,14 @@ export function Hero({ profile }: { profile: Profile }) {
     <div className="hero" id="top" onPointerMove={lean}>
       <div>
         <h1>
-          <span>{profile.firstName}</span> <span>{profile.lastName}</span>
+          <span className="sr">{profile.firstName} {profile.lastName}</span>
+          {[profile.firstName, profile.lastName].map((word) => (
+            <span key={word} aria-hidden="true">
+              {[...word].map((letter, index) => (
+                <i key={index} style={{ "--i": index } as CSSProperties}>{letter}</i>
+              ))}
+            </span>
+          ))}
         </h1>
         <p>{profile.intro}</p>
         <a className="btn" href="#msg">Написать</a>

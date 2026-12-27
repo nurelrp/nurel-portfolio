@@ -36,7 +36,7 @@ export const projects: Project[] = [
       { title: "Уроки", text: "Финансовая грамотность по 2 минуты, с очками и серией дней." },
     ],
     shots: [
-      { src: "/projects/shots/moneta-1.webp", caption: "Первый экран на телефоне", width: 722, height: 1300 },
+      { src: "/projects/shots/moneta-1.webp", video: "/projects/video/moneta.mp4", caption: "Первый экран на телефоне", width: 722, height: 1300 },
     ],
   },
   {
@@ -55,7 +55,7 @@ export const projects: Project[] = [
       { title: "Повторение", text: "Ошибка возвращается в конце урока, чтобы её исправить." },
     ],
     shots: [
-      { src: "/projects/shots/arithmetix-1.webp", caption: "Знакомство с Карэн на телефоне", width: 722, height: 1300 },
+      { src: "/projects/shots/arithmetix-1.webp", video: "/projects/video/arithmetix.mp4", caption: "Знакомство с Карэн на трёх языках", width: 722, height: 1300 },
     ],
   },
   {
@@ -73,7 +73,7 @@ export const projects: Project[] = [
       { title: "Где работает", text: "Приложение для Android 7 и новее. На айфоне открывается в браузере." },
     ],
     shots: [
-      { src: "/projects/shots/lingiraf-1.webp", caption: "Выбор языка на телефоне", width: 722, height: 1300 },
+      { src: "/projects/shots/lingiraf-1.webp", video: "/projects/video/lingiraf.mp4", caption: "Выбор языка и первый урок", width: 722, height: 1300 },
     ],
   },
   {

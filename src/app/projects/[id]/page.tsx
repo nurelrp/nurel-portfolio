@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return {};
   const title = `${project.title}, проект Нурэла Мамытова`;
   const description = project.summary;
-  return { title, description, openGraph: { title, description, images: [`/projects/${id}.webp`] } };
+  return { title, description, openGraph: { title, description, images: [{ url: `/projects/share/${id}.jpg`, width: 1200, height: 630 }] } };
 }
 
 export default async function ProjectPage({ params }: Props) {
