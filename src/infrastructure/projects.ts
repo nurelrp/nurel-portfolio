@@ -13,6 +13,7 @@ export const projects: Project[] = [
     iphone: true,
     androidUrl: "https://github.com/nurelrp/summa/releases/latest",
     features: [
+      { title: "Идея", text: "Игру я придумал сам." },
       { title: "Как играть", text: "Ведёшь пальцем по соседним плиткам, чтобы цепочка дала ровно нужное число." },
       { title: "15 глав", text: "В каждой своё правило: лёд, камни, замки, порталы, часовые бомбы, деление и зеркало." },
       { title: "Каждый день", text: "Задача дня с одинаковым полем для всех, марафон на 30 ходов и бесконечная игра." },
@@ -42,6 +43,7 @@ export const projects: Project[] = [
     active: true,
     url: "https://savely-phi.vercel.app",
     features: [
+      { title: "Идея", text: "Приложение я придумал сам." },
       { title: "Цели", text: "Сумма, дата и подсказка, сколько откладывать в день." },
       { title: "Учёт денег", text: "Расходы и доходы за пару касаний, запись трат голосом, долги и итоги недели." },
       { title: "Можно ли купить?", text: "Приложение подсказывает, укладывается ли покупка в план." },
@@ -71,6 +73,7 @@ export const projects: Project[] = [
     url: "https://nurelrp.github.io/lingiraf/",
     androidUrl: "https://github.com/nurelrp/lingiraf/releases/latest",
     features: [
+      { title: "Идея", text: "Жирафа Тилли я придумал сам." },
       { title: "Пять языков", text: "Английский, кыргызский, турецкий, корейский и китайский." },
       { title: "Тилли", text: "Жираф объясняет на русском, кыргызском или английском." },
       { title: "Ответы", text: "Верный загорается зелёным, неверный красным, и сразу видно объяснение." },
@@ -99,6 +102,7 @@ export const projects: Project[] = [
     url: "https://arithmetix-phi.vercel.app",
     androidUrl: "https://github.com/nurelrp/arithmetix/releases/latest",
     features: [
+      { title: "Идея", text: "Сову Карэн я придумал сам." },
       { title: "Абакус", text: "24 урока: от знакомства с соробаном до счёта на абакусе в уме." },
       { title: "Быстрый счёт", text: "12 уроков с приёмами: умножение на 11 и 25, квадраты, числа около сотни." },
       { title: "Карэн", text: "Сова в круглых очках нарисована кодом. Объясняет, подсказывает и радуется вместе с учеником." },
