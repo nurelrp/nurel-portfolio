@@ -1,0 +1,197 @@
+import * as THREE from "three";
+import type { Show } from "@/domain/portfolio";
+import { locate, type ShowPlan } from "@/domain/show";
+import { clamp, Follower, mix, outExpo, soft } from "./easing";
+import { createPhone, createStudio, createTexture, PHONE_HEIGHT } from "./model";
+import { leopardScreen, projectScreen } from "./screens";
+
+const LIGHT = { base: "#a9daf4", glow: "#e6f5fd" };
+const DISTANCE = 9;
+const FOV = 26;
+/** Height of the world that fits on the screen. */
+const VIEW = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+
+type Pose = { x: number; y: number; size: number; turnX: number; turnY: number; turnZ: number };
+
+/** Runs the phone inside `.show`. Returns a function that stops it. Throws when the device has no WebGL. */
+export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): () => void {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stages: (Show | undefined)[] = [undefined, ...shows, undefined];
+  const last = stages.length - 1;
+  const box = root.querySelector<HTMLElement>(".show-view")!;
+  const scenes = [...box.querySelectorAll<HTMLElement>(".scene")];
+  const list = box.querySelector<HTMLElement>(".show-list")!;
+  const links = [...list.querySelectorAll("a")];
+  const names = [...box.querySelectorAll<HTMLElement>(".intro h1 span")];
+
+  const renderer = new THREE.WebGLRenderer({ canvas: box.querySelector("canvas")!, alpha: true, antialias: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const world = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
+  camera.position.z = DISTANCE;
+  const mirror = new THREE.PMREMGenerator(renderer);
+  world.environment = mirror.fromScene(createStudio(), 0.03).texture;
+  const lights = [new THREE.DirectionalLight("#fff", 1.6), new THREE.DirectionalLight("#fff", 1.1)];
+  lights[0].position.set(-3, -2, 2);
+  lights[1].position.set(2.8, 1.8, -0.6);
+  const { phone, display } = createPhone();
+  world.add(phone, ...lights);
+
+  let opened = still ? 1 : 0;
+  let power = opened;
+  const colors = stages.map((show) => ({ base: new THREE.Color((show ?? LIGHT).base), glow: new THREE.Color((show ?? LIGHT).glow) }));
+  const canvas = () => document.createElement("canvas");
+  const first = canvas();
+  const leopard = { map: createTexture(first), screen: leopardScreen(first, still, () => power) };
+  const screens = stages.map((show) => {
+    if (!show) return leopard;
+    const own = canvas();
+    return { map: createTexture(own), screen: projectScreen(own, show, still) };
+  });
+
+  let unit = 1, narrow = false, top = 0;
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = box;
+    unit = height;
+    top = root.getBoundingClientRect().top + scrollY;
+    narrow = width <= 820 && height > 560;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  /** x and y are parts of the visible width and height. */
+  function pose(index: number): Pose {
+    const wide = !!stages[index]?.wide;
+    const width = VIEW * camera.aspect;
+    const edge = index === 0 || index === last;
+    const side = Math.PI / 2;
+    if (narrow) {
+      const size = wide ? width * 0.9 : Math.min(VIEW * 0.49, width * 1.5);
+      return { x: 0, y: wide ? 0.15 : 0.115, size, turnX: 0.06, turnY: wide ? 0.16 : -0.3, turnZ: wide ? side : 0.05 };
+    }
+    const size = wide ? Math.min(width * 0.4, VIEW * 1.1) : VIEW * (edge ? 0.72 : 0.78);
+    return {
+      x: wide ? 0.09 : 0,
+      y: index === 0 ? 0 : -0.045,
+      size,
+      turnX: 0.08,
+      turnY: wide ? 0.3 : index === last ? 0.35 : -0.36,
+      turnZ: wide ? side + 0.05 : index === last ? -0.06 : 0.07,
+    };
+  }
+
+  const pointer = { x: 0, y: 0 };
+  const look = { x: new Follower(0, 7), y: new Follower(0, 7) };
+  const onPointer = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointer.x = (event.clientX / innerWidth) * 2 - 1;
+    pointer.y = (event.clientY / innerHeight) * 2 - 1;
+  };
+
+  const goal = () => clamp((scrollY - top) / unit, 0, plan.total);
+  resize();
+  const scroll = new Follower(goal(), 7.5);
+  if (scroll.value > 0.2) opened = power = 1;
+  const base = new THREE.Color(), glow = new THREE.Color();
+  let shown = -1, started = 0, before = 0;
+
+  function moveText(stage: number, next: number, turn: number, beat: number) {
+    scenes.forEach((scene, index) => {
+      const part = index === stage ? 1 - clamp(turn / 0.36) : index === next ? clamp((turn - 0.64) / 0.36) : 0;
+      const seen = soft(part);
+      scene.style.visibility = seen > 0 ? "visible" : "hidden";
+      scene.style.opacity = String(seen);
+      if (!seen) return;
+      const direction = index === stage ? -1 : 1;
+      if (index && !still) {
+        [...scene.firstElementChild!.children].forEach((line, order) => {
+          (line as HTMLElement).style.transform = `translateY(${direction * (1 - seen) * (44 + order * 30)}px)`;
+        });
+      }
+      const current = index === stage ? beat : 0;
+      scene.querySelectorAll<HTMLElement>(".beats p").forEach((line, order) => {
+        line.style.opacity = String(soft(clamp(1 - (Math.abs(current - order) - 0.12) / 0.38)));
+        if (!still) line.style.transform = `translateY(${clamp((order - current) * 2, -1, 1) * 24}px)`;
+      });
+    });
+  }
+
+  function frame(now: number) {
+    const time = now / 1000;
+    started ||= time;
+    const seconds = Math.min(0.05, time - (before || time));
+    before = time;
+    const age = time - started;
+    if (opened < 1) opened = Math.min(1, age / 2.3);
+    if (power < 1) power = opened >= 1 ? 1 : clamp((age - 0.95) / 0.35);
+
+    const position = still ? goal() : scroll.step(goal(), seconds);
+    const { stage, turn: raw, beat } = locate(plan, position);
+    const next = Math.min(last, stage + 1);
+    const turn = still ? Math.round(raw) : soft(raw);
+    const from = pose(stage), to = pose(next);
+    const at = (key: keyof Pose) => mix(from[key], to[key], turn);
+    const lookX = still ? 0 : look.x.step(pointer.x, seconds);
+    const lookY = still ? 0 : look.y.step(pointer.y, seconds);
+    const idle = still ? 0 : 1;
+    const enter = opened < 1 ? 1 - outExpo(clamp(age / 2.1)) : 0; // first show: the phone flies up and spins
+
+    phone.scale.setScalar((at("size") / PHONE_HEIGHT) * (1 - Math.sin(turn * Math.PI) * 0.13) * (1 - enter * 0.35));
+    phone.position.set(at("x") * VIEW * camera.aspect, (at("y") - enter * 1.05) * VIEW + Math.sin(time * 1.1) * 0.025 * idle, 0);
+    phone.rotation.set(at("turnX") + lookY * 0.09, at("turnY") + (still ? 0 : turn * Math.PI * 2) + lookX * 0.16 - enter * Math.PI * 3, 0);
+    phone.rotateZ(at("turnZ") + Math.sin(time * 0.8) * 0.012 * idle);
+
+    const visible = turn < 0.5 ? stage : next;
+    const { map, screen } = screens[visible];
+    if (visible !== shown) {
+      shown = visible;
+      for (const near of [visible, visible + 1, visible - 1, visible + 2]) screens[near]?.screen.load();
+      for (const other of screens) if (other.screen !== screen) other.screen.pause();
+      display.map = map;
+      display.needsUpdate = true;
+      links.forEach((link, index) => (index + 1 === visible ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
+    }
+    screen.play();
+    if (screen.draw(time, visible === stage ? beat : 0, { x: lookX, y: lookY })) map.needsUpdate = true;
+
+    base.lerpColors(colors[stage].base, colors[next].base, turn);
+    glow.lerpColors(colors[stage].glow, colors[next].glow, turn);
+    box.style.setProperty("--base", `#${base.getHexString()}`);
+    box.style.setProperty("--glow", `#${glow.getHexString()}`);
+    for (const light of lights) light.color.copy(glow);
+
+    moveText(stage, next, still ? turn : raw, beat);
+    const apart = soft(clamp((position - 0.02) / 0.7)) * 46;
+    if (!still) names.forEach((name, index) => (name.style.transform = `translateX(${(index ? 1 : -1) * apart}vw)`));
+    const listed = clamp((Math.min(position - plan.starts[1], plan.starts[last] - 0.6 - position) + 0.2) / 0.2);
+    list.style.opacity = String(listed);
+    list.style.visibility = listed ? "visible" : "hidden";
+    renderer.render(world, camera);
+  }
+
+  // Works only while the phone is on the screen.
+  const watcher = new IntersectionObserver(([entry]) => {
+    before = 0;
+    renderer.setAnimationLoop(entry.isIntersecting ? frame : null);
+    if (!entry.isIntersecting) for (const { screen } of screens) screen.pause();
+  });
+  watcher.observe(root);
+  const sizes = new ResizeObserver(resize);
+  sizes.observe(box);
+  addEventListener("pointermove", onPointer, { passive: true });
+
+  return () => {
+    watcher.disconnect();
+    sizes.disconnect();
+    removeEventListener("pointermove", onPointer);
+    renderer.setAnimationLoop(null);
+    for (const { screen, map } of screens) {
+      screen.pause();
+      map.dispose();
+    }
+    mirror.dispose();
+    renderer.dispose();
+  };
+}

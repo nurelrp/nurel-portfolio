@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { Project } from "@/domain/portfolio";
 import { Clip } from "./clip";
 import { IphoneGuide } from "./iphone-guide";
@@ -13,7 +13,7 @@ export function ProjectDetails({ project, next }: Props) {
     <main>
       <div className="about">
         <div>
-          <Link className="back" href="/#work">← Все проекты</Link>
+          <Link className="back" href={`/#show-${id}`}>← Все проекты</Link>
           <h1>{title}</h1>
           <p>{summary}</p>
           <p className="tech">{tech.join(", ")}</p>
@@ -22,13 +22,11 @@ export function ProjectDetails({ project, next }: Props) {
           {iphone && <a className="btn o" href="#iphone">Добавить на айфон</a>}
           {!url && !video && <Link className="btn" href="/#msg">Спросить о проекте</Link>}
         </div>
-        <ViewTransition name={`cover-${id}`} share="morph" default="none">
           {video ? (
             <video className="cover" src={video} poster={`/projects/${id}-poster.webp`} controls playsInline preload="none" aria-label={`${title}: смотреть серию`} />
           ) : (
             <Image className="cover" src={`/projects/${id}.webp`} alt={`${title}: снимок экрана`} width={960} height={600} sizes="(max-width: 760px) 92vw, 50vw" loading="eager" />
           )}
-        </ViewTransition>
       </div>
       <section className="inside">
         <h2>Что внутри</h2>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projects } from "@/infrastructure/projects";
 import { Nav } from "@/presentation/nav";
+import { PageTransition } from "@/presentation/page-transition";
 import { ProjectDetails } from "@/presentation/project-details";
 
 type Props = { params: Promise<{ id: string }> };
@@ -25,7 +26,9 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <Nav />
-      <ProjectDetails project={projects[index]} next={projects[(index + 1) % projects.length]} />
+      <PageTransition key={id}>
+        <ProjectDetails project={projects[index]} next={projects[(index + 1) % projects.length]} />
+      </PageTransition>
     </>
   );
 }

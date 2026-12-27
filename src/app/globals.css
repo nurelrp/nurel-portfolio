@@ -1,4 +1,4 @@
-/* Colours: ink, white and ice blue from the leopard, and a deep blue behind the projects. */
+/* Colours: ink, white and ice blue from the leopard, and one colour of light for every project. */
 :root{color-scheme:light;--ink:#1b2430;--dim:#4a5868;--b:#1d6a94;--sky:#a9daf4;--deep:#17456b;--line:#d3dce3;--bad:#a80f2d;--side:max(3.4vw,20px);--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;margin:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
@@ -19,17 +19,49 @@ nav a:is(:hover,[aria-current]){background:#dff1fb}
 nav a:last-child{background:var(--ink);color:#fff}
 nav img{display:block}
 
-.hero{min-height:max(100svh,660px);background:var(--sky);position:relative;overflow:clip;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--side) 34px}
-.stage{position:absolute;inset:88px 0 262px}
 .leo{display:block;overflow:visible}
-.stage .leo{position:absolute;left:50%;top:50%;height:min(100%,56vw);translate:-50% -50%}
 h1{font-size:min(12.6vw,24vh);letter-spacing:-.06em}
-.hero h1{position:relative;z-index:5;line-height:.95;white-space:nowrap;pointer-events:none}
-.sub{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:18px}
-.sub p{font-size:22px;line-height:1.35;max-width:19em}
-.sub .btn:last-child{margin:0}
 
-.works{background:var(--deep);color:#fff;margin-top:110px;padding-bottom:110px}
+/* First page: a 3D phone that turns while scrolling. */
+.show{position:relative}
+.show-view{position:sticky;top:0;height:100lvh;overflow:clip;color:#fff;background:radial-gradient(75vw 62vh at 50% 104%,var(--glow,#e6f5fd),transparent 72%),var(--base,#a9daf4)}
+.show-area,.show-anchor{position:absolute;left:0;width:1px;scroll-margin-top:-84px;pointer-events:none}
+.show canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.scene{position:absolute;inset:0;height:100svh;z-index:3;visibility:hidden;pointer-events:none}
+.scene a,.show-list a{pointer-events:auto}
+.show-view :focus-visible{outline-color:currentColor}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{margin:0}
+.btn.l{background:#ffffff26}
+.intro{z-index:1;visibility:visible;color:var(--ink)}
+.intro h1{position:absolute;inset:0;display:grid;grid-template-columns:1fr 23vw 1fr;align-items:center;font-size:8.3vw;padding-bottom:3vh}
+.intro h1 span:first-child{text-align:right}.intro h1 span:last-child{grid-column:3}
+.show-logo{display:none}
+.sub{position:absolute;inset:auto var(--side) 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.sub p{font-size:20px;line-height:1.4;max-width:330px}
+.txt{position:absolute;left:6vw;top:50%;translate:0 -50%;width:min(27vw,430px)}
+.txt .kind{font-weight:500;margin-bottom:14px;opacity:.85}
+.txt .btns{margin-top:28px}
+.work h2{font-size:min(6vw,104px,calc(29vw/(var(--n)*.6)))}
+.beats{display:grid;margin-top:20px;font-size:21px;line-height:1.45;min-height:4.4em}
+.beats p{grid-area:1/1}.beats p+p{opacity:0}
+.wish{color:var(--ink)}
+.wish h2{font-size:clamp(44px,6vw,104px)}
+.wish .txt{width:30vw}.wish .txt p{margin-top:20px;font-size:21px;line-height:1.45;max-width:18em}
+.show-list{position:absolute;z-index:4;right:4vw;top:50%;translate:0 -50%;display:grid;gap:2px;list-style:none;padding:0;text-align:right;visibility:hidden}
+.show-list a{display:block;padding:5px 0;font-weight:500;opacity:.55}
+.show-list a:hover{opacity:.9}
+.show-list a[aria-current]{opacity:1;translate:-14px;font-weight:600}
+
+/* The plain list: print, or a device without 3D. */
+.works{display:none}
+.show[data-flat]{height:auto!important}
+.show[data-flat] .show-view{position:static;height:100svh}
+.show[data-flat] :is(canvas,.show-list){display:none}
+.show[data-flat] .show-logo{display:block;position:absolute;left:50%;top:48%;translate:-50% -50%;width:21vw;height:auto}
+.show[data-flat] .show-area{top:auto!important;bottom:0!important}
+.show[data-flat]~.works{display:block}
+
+.works{background:var(--deep);color:#fff;padding-bottom:110px}
 .works :focus-visible{outline-color:#fff}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:48px 22px;margin-top:44px}
 .grid a{grid-column:span 4;display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:baseline;align-content:start}
@@ -66,11 +98,15 @@ h3{font-size:25px;font-weight:600;letter-spacing:-.03em;line-height:1.25}
 dl{display:grid;gap:30px;margin-top:44px}
 dt{color:var(--b);font-weight:600}
 dd{font-size:clamp(20px,1.9vw,27px);line-height:1.36;letter-spacing:-.015em}
-.cv{display:grid;grid-template-columns:5fr 7fr;margin-top:110px;padding-bottom:300px;background:#e9f2f8}
+.cv{display:grid;grid-template-columns:5fr 7fr;margin-top:110px;padding-bottom:300px}
+/* Coloured sections grow to the full width while they come in. */
+.cv,.end,.next{position:relative;isolation:isolate}
+:is(.cv,.end,.next)::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sky)}
+.cv::before{background:#e9f2f8}
 .cv dl{margin-top:0}
 .inside .row{display:grid;grid-template-columns:5fr 7fr;border-top:1px solid var(--line);padding-top:26px}
 
-.end{position:relative;background:var(--sky);padding:84px var(--side) 76px}
+.end{padding:84px var(--side) 76px}
 .peek{position:absolute;right:7vw;bottom:100%;width:300px;height:212px;overflow:clip}
 .peek .leo{width:100%}
 .reach{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);margin-top:44px}
@@ -112,15 +148,12 @@ video.cover{width:auto;max-width:100%;height:min(74svh,700px);aspect-ratio:9/16;
 .shots li{flex:var(--r) 1 calc(var(--r)*330px);max-width:min(100%,calc(var(--r)*620px))}
 .shots :is(img,video){display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
 .shots p{margin-top:10px;font-size:16px;color:var(--dim)}
-.next{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;margin-top:110px;padding:56px var(--side);background:var(--sky)}
+.next{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;margin-top:110px;padding:56px var(--side)}
 .next b{font-weight:800;font-size:clamp(36px,5.6vw,84px);letter-spacing:-.055em;line-height:1}
 
 @media(max-width:760px){
- section{padding-top:80px}.works{margin-top:80px;padding-bottom:40px}.btn{padding:14px 22px}
+ section{padding-top:80px}.works{padding-bottom:40px}.btn{padding:14px 22px}
  nav a{padding:8px 12px;font-size:16px}nav img{width:36px;height:36px}
- .stage{inset:74px 0 330px}.stage .leo{height:min(100%,84vw)}
- .hero h1{font-size:19vw;white-space:normal;line-height:.9}
- .sub{display:block}.sub p{font-size:19px;margin-bottom:18px}
  .grid,.cv{display:block;margin-top:32px}.cv{margin-top:80px;padding-bottom:210px}.cv dl{margin-top:30px}
  .grid a{margin-bottom:38px}.grid a:nth-child(n) figure{height:58vw}
  .services{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:32px}.services li{padding:26px 22px;gap:22px;border-radius:22px}.services .app{display:block}.services .app svg{display:block;width:150px;margin:0 auto 24px}.services .app p{font-size:18px}.services :is(.site,.game) svg{width:34%}
@@ -130,24 +163,46 @@ video.cover{width:auto;max-width:100%;height:min(74svh,700px);aspect-ratio:9/16;
  .reach{grid-template-columns:minmax(0,1fr)}.field input,.field textarea{font-size:18px}
  .about{grid-template-columns:minmax(0,1fr);min-height:0;padding:92px 20px 44px}.about p{font-size:18px;margin-top:16px}.about .tech{font-size:16px;margin:8px 0 22px}.back{margin-bottom:14px}
 }
+@media(max-width:820px){
+ .intro h1{display:block;inset:auto 20px 168px;padding:0;font-size:min(17.5vw,84px);line-height:.95}.intro h1 span{display:block;text-align:left!important}
+ .sub{inset:auto 20px 22px;display:block}.sub p{font-size:18px;margin-bottom:14px;max-width:none}
+ .txt,.wish .txt{inset:auto 20px 30px;translate:none;width:auto}.work h2{font-size:46px}.wish h2{font-size:52px}.txt .kind{margin-bottom:6px}.beats{margin-top:10px;font-size:18px;align-items:end}.txt .btns{margin-top:18px}.wish .txt p{margin-top:10px;font-size:18px}
+ .show-list{display:none}.show[data-flat] .show-logo{top:34%;width:56vw}
+}
+@media(min-width:561px) and (max-height:560px){
+ .show-list{display:none}
+ .txt,.wish .txt{inset:54% auto auto 5vw;translate:0 -50%;width:29vw}.work h2{font-size:min(5vw,calc(27vw/(var(--n)*.6)))}.wish h2{font-size:5vw}.txt .kind{margin-bottom:6px;font-size:15px}.beats,.wish .txt p{font-size:15px;margin-top:10px;align-items:start}.txt .btns{margin-top:8px}.show-view .btn{padding:9px 14px;font-size:15px}
+ .intro h1{display:grid;inset:0;font-size:8.3vw;padding-bottom:3vh}.intro h1 span:first-child{text-align:right!important}.sub{display:flex;inset:auto 3.4vw 14px}.sub p{font-size:15px;margin:0;max-width:250px}
+}
+nav{view-transition-name:menu}::view-transition-group(menu){z-index:5}
+@media(max-width:360px){nav a{padding:8px 9px;font-size:15px}nav a:first-child{padding:0 6px 0 2px}}
 .eye{transform-box:fill-box;transform-origin:50% 60%}
 @media(prefers-reduced-motion:no-preference){
- @keyframes pop{from{scale:.6;opacity:0}}
  @keyframes up{from{translate:0 40%;opacity:0}}
  @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}
- .stage .leo{animation:pop .8s cubic-bezier(.2,1.1,.3,1) backwards}
- .hero h1,.sub,.done{animation:up .9s var(--ease) .1s backwards}.sub{animation-delay:.25s}
+ @keyframes from-left{from{translate:-60vw 0}}@keyframes from-right{from{translate:60vw 0}}
+ .intro h1 span{animation:from-left 1.4s var(--ease) .35s backwards}.intro h1 span:last-child{animation-name:from-right}
+ .done{animation:up .9s var(--ease) .1s backwards}.sub{animation:up 1s var(--ease) .9s backwards}
+ .show-list a{transition:opacity .3s,translate .5s var(--ease)}
  .eye{animation:blink 5s infinite}.pupil{transition:transform .12s linear}
 @keyframes tap{0%,70%,100%{scale:1}82%{scale:.92}}
  @keyframes glide{0%,20%{translate:0 0}55%,75%{translate:56px 4px}100%{translate:0 0}}
  .services g{transform-box:fill-box;transform-origin:center}.tap,.press{animation:tap 3s var(--ease) infinite}.press{animation-delay:-1.2s}.cursor{animation:glide 5s ease-in-out infinite}
  .grid img{transition:scale .8s var(--ease)}nav a{transition:background .25s}
  .btn,.end li a{transition:translate .35s var(--ease)}.btn:hover{translate:0 -3px}.end li a:hover{translate:12px 0}
- ::view-transition-group(.morph){animation-duration:.55s;animation-timing-function:var(--ease)}
+ @keyframes page-in{from{transform:translateY(12vh);opacity:0}}@keyframes page-out{to{transform:translateY(-6vh);opacity:0}}
+ ::view-transition-new(.page-in){animation:page-in .75s var(--ease) .12s both}::view-transition-old(.page-out){animation:page-out .4s ease-in both}
  @supports(animation-timeline:view()){
   @keyframes in{from{translate:0 70px;opacity:.15}}
   @keyframes peek{from{translate:0 100%}}
-  .grid a,h2,.row,.shots li,.end li,.services li,.how li{animation:in linear backwards;animation-timeline:view();animation-range:entry 0% cover 22%}
+  @keyframes open{from{clip-path:inset(0 7vw round 56px)}to{clip-path:inset(0 round 0)}}
+  @keyframes float{from{translate:0 60px;rotate:-4deg}to{translate:0 -24px;rotate:3deg}}
+  @keyframes pull{from{scale:1.14}}
+  :is(.cv,.end,.next)::before{animation:open linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+  .services svg{animation:float linear both;animation-timeline:view()}
+  .shots :is(img,video){animation:pull linear backwards;animation-timeline:view();animation-range:entry 0% cover 45%}.shots li{overflow:clip}
+  .grid a,section h2,.end h2,.row,.field,.kinds,.how .btn,.iphone .lead,.shots li,.end li,.services li,.how li{animation:in linear backwards;animation-timeline:view();animation-range:entry 0% cover 28%}
+  .how li:nth-child(2),.services .site{animation-range:entry 12% cover 32%}.how li:nth-child(3),.services .game{animation-range:entry 24% cover 36%}.how li:nth-child(4){animation-range:entry 36% cover 40%}
   .peek .leo{animation:peek linear backwards;animation-timeline:view(block);animation-range:entry 0% cover 34%}
  }
 }
@@ -156,10 +211,11 @@ video.cover{width:auto;max-width:100%;height:min(74svh,700px);aspect-ratio:9/16;
 /* "Print" gives a one or two page CV: name, contacts, resume, projects. */
 @media print{
  @page{margin:14mm}*{animation:none!important}
- nav,.stage,.peek,.form,.done,.btn,.back,.shots,#offer,.how,.next,.cover,.grid figure,#msg h2{display:none!important}
- main{display:flex;flex-direction:column}#msg{order:1}#cv{order:2}#work{order:3}
- .hero,.end,.about{display:block;min-height:0;margin:0;padding:0;background:none}section,.works,.cv{margin:0;padding:16pt 0 0;background:none;color:#000}.grid p{color:#333}
- h1,.hero h1{font-size:34pt}h2{font-size:20pt;break-after:avoid}h3{font-size:12.5pt}
+ nav,.show-area,.show-anchor,.show canvas,.show-list,.scene:not(.intro),.show-logo,.peek,.form,.done,.btn,.back,.shots,#offer,.how,.next,.cover,.grid figure,#msg h2{display:none!important}
+ main{display:flex;flex-direction:column}#msg{order:1}#cv{order:2}.works{order:3;display:block!important}
+ .show,.show-view{display:block;position:static;height:auto!important;background:none;overflow:visible}.scene{position:static;height:auto}.intro h1{position:static;display:block;padding:0}.intro h1 span,.sub{transform:none!important;position:static;display:inline}.intro .sub{display:block}.intro{opacity:1!important;visibility:visible!important}:is(.cv,.end,.next)::before{display:none}
+ .end,.about{display:block;min-height:0;margin:0;padding:0;background:none}section,.works,.cv{margin:0;padding:16pt 0 0;background:none;color:#000}.grid p{color:#333}
+ h1,.intro h1{font-size:34pt}h2{font-size:20pt;break-after:avoid}h3{font-size:12.5pt}
  .sub{margin-top:8pt}.sub p,dd,.grid p,.end li a,.end li span{font-size:10.5pt;line-height:1.35}
  .reach,.cv,.grid{display:block;margin:0}.end ul{margin-top:8pt}.end li a{padding:5pt 0}
  dl{gap:0;margin-top:8pt!important}.row{display:grid!important;grid-template-columns:1fr 4fr;border-top:1px solid #bbb;padding:5pt 0!important;break-inside:avoid}dt{color:#000;font-size:10.5pt}

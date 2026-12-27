@@ -2,10 +2,11 @@ import { offer } from "@/infrastructure/offer";
 import { profile } from "@/infrastructure/profile";
 import { projects } from "@/infrastructure/projects";
 import { ContactForm } from "@/presentation/contact-form";
-import { Hero } from "@/presentation/hero";
 import { Nav } from "@/presentation/nav";
+import { PageTransition } from "@/presentation/page-transition";
 import { ProjectGrid } from "@/presentation/project-grid";
 import { ServiceList } from "@/presentation/service-list";
+import { Showcase } from "@/presentation/showcase";
 import { Leopard } from "@/presentation/leopard";
 import { deliverMessage } from "./actions";
 
@@ -14,15 +15,18 @@ export default function Page() {
   return (
     <>
       <Nav />
+      <PageTransition>
       <main>
-        <Hero profile={profile} />
+        <Showcase profile={profile} projects={projects} />
+        {/* For print and for devices without 3D. */}
+        <noscript><style>{".show{height:auto!important}.show~.works{display:block}"}</style></noscript>
+        <section className="works">
+          <h2>Проекты</h2>
+          <ProjectGrid projects={projects} />
+        </section>
         <section id="offer">
           <h2>Что сделаю для вас</h2>
           <ServiceList services={offer.services} />
-        </section>
-        <section id="work" className="works">
-          <h2>Проекты</h2>
-          <ProjectGrid projects={projects} />
         </section>
         <section className="how">
           <h2>Как идёт работа</h2>
@@ -64,6 +68,7 @@ export default function Page() {
           </div>
         </div>
       </main>
+      </PageTransition>
     </>
   );
 }

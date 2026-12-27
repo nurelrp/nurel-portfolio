@@ -2,28 +2,6 @@ import type { Project } from "@/domain/portfolio";
 
 export const projects: Project[] = [
   {
-    id: "kochoor",
-    title: "KOCHOOR",
-    kind: "Игра",
-    short: "Игра по кыргызским эпосам: бои и книги-комиксы.",
-    summary: "Игра по кыргызским эпосам: короткие бои и книги-комиксы. Сейчас бета.",
-    tech: ["JavaScript", "Three.js"],
-    url: "https://ala-too.dvoika-game.workers.dev",
-    iphone: true,
-    features: [
-      { title: "Бой", text: "Ведёшь своего бойца сам: ходишь, бьёшь, делаешь рывок и включаешь суперсилу. Остальные дерутся рядом." },
-      { title: "Книги-комиксы", text: "«Манас», «Эр Төштүк» и «Курманжан датка»: по 7 глав и 42 рисунка." },
-      { title: "Языки", text: "Кыргызский, русский и английский." },
-      { title: "Зачем", text: "Эпосы длинные, а знакомят с ними чаще всего на уроке. Здесь герои приходят в короткой игре." },
-      { title: "Что сейчас", text: "Идёт работа над бетой." },
-    ],
-    shots: [
-      { src: "/projects/shots/kochoor-1.webp", caption: "Герои игры в ауле", width: 1300, height: 650 },
-      { src: "/projects/shots/kochoor-2.webp", caption: "Боец Батыр", width: 1280, height: 960 },
-      { src: "/projects/shots/kochoor-3.webp", caption: "Карточка героя Манаса", width: 1280, height: 720 },
-    ],
-  },
-  {
     id: "numo",
     title: "Numo",
     kind: "Игра",
@@ -45,6 +23,14 @@ export const projects: Project[] = [
       { src: "/projects/shots/numo-1.webp", caption: "Уровень 49: цепочка с суммой 16, лёд и кристаллы", width: 1300, height: 813 },
       { src: "/projects/shots/numo-2.webp", caption: "Карта уровней по главам", width: 1300, height: 813 },
     ],
+    show: {
+      base: "#0f3a4d",
+      glow: "#27a79b",
+      beats: [
+        { src: "/projects/phone/numo.webp", text: "Головоломка с цифрами: 150 уровней, марафон и задача дня." },
+        { src: "/projects/phone/numo-2.webp", text: "Ведёшь пальцем по соседним плиткам, чтобы цепочка дала ровно нужное число." },
+      ],
+    },
   },
   {
     id: "moneta",
@@ -65,6 +51,103 @@ export const projects: Project[] = [
     shots: [
       { src: "/projects/shots/moneta-1.webp", video: "/projects/video/moneta.mp4", caption: "Первый экран на телефоне", width: 722, height: 1300 },
     ],
+    show: {
+      base: "#1c1a5c",
+      glow: "#5a50ea",
+      beats: [
+        { src: "/projects/video/moneta.mp4", text: "Цели накоплений, учёт расходов и уроки по 2 минуты." },
+        { src: "/projects/video/moneta.mp4", text: "Траты можно записать голосом. А перед покупкой приложение подскажет, укладывается ли она в план." },
+      ],
+    },
+  },
+  {
+    id: "lingiraf",
+    title: "Лингираф",
+    kind: "Приложение",
+    short: "Жираф Тилли учит пяти языкам, работает без интернета.",
+    summary: "Жираф Тилли учит пяти языкам: английскому, кыргызскому, турецкому, корейскому и китайскому. Работает без интернета.",
+    tech: ["Flutter"],
+    active: true,
+    url: "https://nurelrp.github.io/lingiraf/",
+    androidUrl: "https://github.com/nurelrp/lingiraf/releases/latest",
+    features: [
+      { title: "Пять языков", text: "Английский, кыргызский, турецкий, корейский и китайский." },
+      { title: "Тилли", text: "Жираф объясняет на русском, кыргызском или английском." },
+      { title: "Ответы", text: "Верный загорается зелёным, неверный красным, и сразу видно объяснение." },
+      { title: "Где работает", text: "Приложение для Android 7 и новее. На айфоне открывается в браузере." },
+    ],
+    shots: [
+      { src: "/projects/shots/lingiraf-1.webp", video: "/projects/video/lingiraf.mp4", caption: "Выбор языка и первый урок", width: 722, height: 1300 },
+    ],
+    show: {
+      base: "#0e4c70",
+      glow: "#4fb4ea",
+      beats: [
+        { src: "/projects/video/lingiraf.mp4", text: "Жираф Тилли учит пяти языкам, работает без интернета." },
+        { src: "/projects/video/lingiraf.mp4", text: "Верный ответ загорается зелёным, неверный красным, и сразу видно объяснение." },
+      ],
+    },
+  },
+  {
+    id: "arithmetix",
+    title: "Arithmetix",
+    kind: "Приложение",
+    short: "Сова Карэн учит считать в уме и на абакусе.",
+    summary: "Сова Карэн учит считать в уме и на абакусе, по 5 минут в день. Есть серия дней и лига недели.",
+    tech: ["Flutter", "Supabase"],
+    active: true,
+    url: "https://arithmetix-phi.vercel.app",
+    androidUrl: "https://github.com/nurelrp/arithmetix/releases/latest",
+    features: [
+      { title: "Абакус", text: "24 урока: от знакомства с соробаном до счёта на абакусе в уме." },
+      { title: "Быстрый счёт", text: "12 уроков с приёмами: умножение на 11 и 25, квадраты, числа около сотни." },
+      { title: "Карэн", text: "Сова в круглых очках нарисована кодом. Объясняет, подсказывает и радуется вместе с учеником." },
+      { title: "Как в игре", text: "Жизни, опыт, кристаллы, серия дней и лига недели." },
+      { title: "Повторение", text: "Ошибка возвращается в конце урока, чтобы её исправить." },
+    ],
+    shots: [
+      { src: "/projects/shots/arithmetix-1.webp", video: "/projects/video/arithmetix.mp4", caption: "Знакомство с Карэн на трёх языках", width: 722, height: 1300 },
+    ],
+    show: {
+      base: "#331a68",
+      glow: "#8455f5",
+      beats: [
+        { src: "/projects/video/arithmetix.mp4", text: "Сова Карэн учит считать в уме и на абакусе." },
+        { src: "/projects/video/arithmetix.mp4", text: "24 урока на абакусе и 12 уроков быстрого счёта. Ошибка возвращается в конце, чтобы её исправить." },
+      ],
+    },
+  },
+  {
+    id: "kochoor",
+    title: "KOCHOOR",
+    kind: "Игра",
+    short: "Игра по кыргызским эпосам: бои и книги-комиксы.",
+    summary: "Игра по кыргызским эпосам: короткие бои и книги-комиксы. Сейчас бета.",
+    tech: ["JavaScript", "Three.js"],
+    url: "https://ala-too.dvoika-game.workers.dev",
+    iphone: true,
+    features: [
+      { title: "Бой", text: "Ведёшь своего бойца сам: ходишь, бьёшь, делаешь рывок и включаешь суперсилу. Остальные дерутся рядом." },
+      { title: "Книги-комиксы", text: "«Манас», «Эр Төштүк» и «Курманжан датка»: по 7 глав и 42 рисунка." },
+      { title: "Языки", text: "Кыргызский, русский и английский." },
+      { title: "Зачем", text: "Эпосы длинные, а знакомят с ними чаще всего на уроке. Здесь герои приходят в короткой игре." },
+      { title: "Что сейчас", text: "Идёт работа над бетой." },
+    ],
+    shots: [
+      { src: "/projects/shots/kochoor-1.webp", caption: "Герои игры в ауле", width: 1300, height: 650 },
+      { src: "/projects/shots/kochoor-2.webp", caption: "Боец Батыр", width: 1280, height: 960 },
+      { src: "/projects/shots/kochoor-3.webp", caption: "Карточка героя Манаса", width: 1280, height: 720 },
+    ],
+    show: {
+      base: "#5c2413",
+      glow: "#ec8a3c",
+      wide: true,
+      beats: [
+        { src: "/projects/shots/kochoor-1.webp", text: "Игра по кыргызским эпосам: бои и книги-комиксы." },
+        { src: "/projects/shots/kochoor-2.webp", text: "Ведёшь своего бойца сам: ходишь, бьёшь, делаешь рывок и включаешь суперсилу." },
+        { src: "/projects/shots/kochoor-3.webp", text: "«Манас», «Эр Төштүк» и «Курманжан датка»: по 7 глав и 42 рисунка." },
+      ],
+    },
   },
   {
     id: "dvoika",
@@ -89,47 +172,16 @@ export const projects: Project[] = [
       { src: "/projects/shots/dvoika-3.webp", caption: "Двойка стала пятёркой", width: 1280, height: 720 },
       { src: "/projects/shots/dvoika-4.webp", caption: "Управление на телефоне", width: 875, height: 425 },
     ],
-  },
-  {
-    id: "arithmetix",
-    title: "Arithmetix",
-    kind: "Приложение",
-    short: "Сова Карэн учит считать в уме и на абакусе.",
-    summary: "Сова Карэн учит считать в уме и на абакусе, по 5 минут в день. Есть серия дней и лига недели.",
-    tech: ["Flutter", "Supabase"],
-    active: true,
-    url: "https://arithmetix-phi.vercel.app",
-    androidUrl: "https://github.com/nurelrp/arithmetix/releases/latest",
-    features: [
-      { title: "Абакус", text: "24 урока: от знакомства с соробаном до счёта на абакусе в уме." },
-      { title: "Быстрый счёт", text: "12 уроков с приёмами: умножение на 11 и 25, квадраты, числа около сотни." },
-      { title: "Карэн", text: "Сова в круглых очках нарисована кодом. Объясняет, подсказывает и радуется вместе с учеником." },
-      { title: "Как в игре", text: "Жизни, опыт, кристаллы, серия дней и лига недели." },
-      { title: "Повторение", text: "Ошибка возвращается в конце урока, чтобы её исправить." },
-    ],
-    shots: [
-      { src: "/projects/shots/arithmetix-1.webp", video: "/projects/video/arithmetix.mp4", caption: "Знакомство с Карэн на трёх языках", width: 722, height: 1300 },
-    ],
-  },
-  {
-    id: "lingiraf",
-    title: "Лингираф",
-    kind: "Приложение",
-    short: "Жираф Тилли учит пяти языкам, работает без интернета.",
-    summary: "Жираф Тилли учит пяти языкам: английскому, кыргызскому, турецкому, корейскому и китайскому. Работает без интернета.",
-    tech: ["Flutter"],
-    active: true,
-    url: "https://nurelrp.github.io/lingiraf/",
-    androidUrl: "https://github.com/nurelrp/lingiraf/releases/latest",
-    features: [
-      { title: "Пять языков", text: "Английский, кыргызский, турецкий, корейский и китайский." },
-      { title: "Тилли", text: "Жираф объясняет на русском, кыргызском или английском." },
-      { title: "Ответы", text: "Верный загорается зелёным, неверный красным, и сразу видно объяснение." },
-      { title: "Где работает", text: "Приложение для Android 7 и новее. На айфоне открывается в браузере." },
-    ],
-    shots: [
-      { src: "/projects/shots/lingiraf-1.webp", video: "/projects/video/lingiraf.mp4", caption: "Выбор языка и первый урок", width: 722, height: 1300 },
-    ],
+    show: {
+      base: "#180a0e",
+      glow: "#a8152a",
+      wide: true,
+      beats: [
+        { src: "/projects/phone/dvoika.webp", text: "Хоррор-прятки в 3D, игра с друзьями по сети." },
+        { src: "/projects/shots/dvoika-4.webp", text: "Дома мама, в дневнике двойка. Найди ручку, дневник и записку с подписью." },
+        { src: "/projects/shots/dvoika-3.webp", text: "Исправь оценку и не попадись. 9 уровней: от дома до дачи." },
+      ],
+    },
   },
   {
     id: "ustat",
@@ -147,6 +199,13 @@ export const projects: Project[] = [
     shots: [
       { src: "/projects/shots/ustat-1.webp", caption: "Главная страница на телефоне", width: 722, height: 1300 },
     ],
+    show: {
+      base: "#561440",
+      glow: "#e24c98",
+      beats: [
+        { src: "/projects/shots/ustat-1.webp", text: "Площадка, где заказчики находят веб-разработчиков: портфолио и заявки." },
+      ],
+    },
   },
   {
     id: "gol",
@@ -169,6 +228,13 @@ export const projects: Project[] = [
       { src: "/projects/shots/gol-3.webp", caption: "На телефоне", width: 520, height: 1300 },
       { src: "/projects/shots/gol-4.webp", caption: "Турнирная таблица", width: 1100, height: 1100 },
     ],
+    show: {
+      base: "#07301f",
+      glow: "#1fb56a",
+      beats: [
+        { src: "/projects/shots/gol-3.webp", text: "Новости, результаты и таблицы пяти лиг и Лиги чемпионов." },
+      ],
+    },
   },
   {
     id: "demo",
@@ -195,6 +261,17 @@ export const projects: Project[] = [
       { src: "/projects/shots/demo-7.webp", caption: "Салон красоты", width: 1280, height: 600 },
       { src: "/projects/shots/demo-8.webp", caption: "Кофейня", width: 1200, height: 740 },
     ],
+    show: {
+      base: "#143d60",
+      glow: "#5fb2e4",
+      wide: true,
+      label: "Для бизнеса",
+      beats: [
+        { src: "/projects/shots/demo-1.webp", text: "Доставка еды: клиент, кухня и курьеры на одной карте. Компании вымышленные." },
+        { src: "/projects/shots/demo-2.webp", text: "Магазин: каталог для покупателя и кабинет для владельца." },
+        { src: "/projects/shots/demo-4.webp", text: "Медцентр: расписание врачей и запись на приём." },
+      ],
+    },
   },
   {
     id: "9b",
@@ -212,5 +289,13 @@ export const projects: Project[] = [
       { src: "/projects/shots/9b-1.webp", caption: "Персонажи сериала", width: 1300, height: 867 },
     ],
     video: "/projects/video/9b.mp4",
+    show: {
+      base: "#4a230f",
+      glow: "#f08a45",
+      fill: true,
+      beats: [
+        { src: "/projects/video/9b.mp4", text: "Мини-сериал для Reels о школе. Анимация собрана кодом." },
+      ],
+    },
   },
 ];

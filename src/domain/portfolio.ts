@@ -1,6 +1,19 @@
 /** With a video, `src` is its poster. */
 export type Shot = { src: string; caption: string; width: number; height: number; video?: string };
 
+/** How the project looks on the 3D phone: colours of the light and the screens that change while scrolling. */
+export type Show = {
+  base: string;
+  glow: string;
+  /** The phone lies on its side. */
+  wide?: boolean;
+  /** The picture fills the whole screen, cutting its sides. */
+  fill?: boolean;
+  /** Shorter title for the list. */
+  label?: string;
+  beats: { src: string; text: string }[];
+};
+
 export type Project = {
   id: string;
   title: string;
@@ -16,6 +29,7 @@ export type Project = {
   iphone?: boolean;
   features: { title: string; text: string }[];
   shots: Shot[];
+  show: Show;
   video?: string;
 };
 
