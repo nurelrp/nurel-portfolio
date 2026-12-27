@@ -17,6 +17,17 @@ const SWAY = 0.17;
 type Pose = { x: number; y: number; size: number; turnX: number; turnY: number; turnZ: number };
 
 /** Building the scene takes a third of a second, so it is built once and moves from page to page. */
+/** One picture of every project, one after another: a jump over several projects must not show a dark screen. */
+async function fetchFirstPictures(stages: (Show | undefined)[]) {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  for (const show of stages) {
+    const src = show?.beats[0].src;
+    if (!src || src.endsWith(".mp4")) continue;
+    await calm();
+    await Object.assign(new Image(), { fetchPriority: "low", src }).decode().catch(() => {});
+  }
+}
+
 function buildStage(stages: (Show | undefined)[], still: boolean) {
   const canvas = document.createElement("canvas");
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -54,6 +65,7 @@ function buildStage(stages: (Show | undefined)[], still: boolean) {
     renderer.initTexture(item.map);
   }
   const ready = new Set<number>();
+  void fetchFirstPictures(stages);
   return { canvas, renderer, world, camera, lights, phone, display, state, screens, warm };
 }
 let stageOnce: ReturnType<typeof buildStage> | undefined;
