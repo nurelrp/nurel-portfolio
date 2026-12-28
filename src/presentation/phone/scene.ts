@@ -83,6 +83,11 @@ export type PhoneRun = { stop(): void; dive(done: () => void): void };
 const NAV = 66;
 const GAP = 14;
 
+/** How quickly the phone comes to the next screen: a smaller number is slower. 4.5 takes about a second. */
+const PACE = 4.5;
+/** A strong flick starts the movement no faster than this, in screens per second. */
+const PUSH = 1.6;
+
 /** Seconds of the flight into a project. */
 const DIVE = 0.8;
 
@@ -162,7 +167,7 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
     return clamp(position, placeOf(held - 1), Math.min(end, placeOf(held + 1)));
   };
   resize();
-  const scroll = new Follower(goal(), 9);
+  const scroll = new Follower(goal(), PACE);
   if (scroll.value > 0.2) state.opened = state.power = 1;
   const base = new THREE.Color(), glow = new THREE.Color();
   let aim = scroll.value;
@@ -170,15 +175,16 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
   let diving: { start?: number; done: () => void } | undefined;
   const veil = box.querySelector<HTMLElement>(".show-veil")!;
 
-  /** A swipe on its way. `at` counts in stops: 1.5 is halfway between the first and the second. */
-  let trip: { at: Follower; from: number; goal?: number } | undefined;
+  /** A swipe on its way. `at` counts in stops: 1.5 is halfway between the first and the second. `near`: the stop it starts from. */
+  let trip: { at: Follower; from: number; near: number; goal?: number } | undefined;
   const reach = () => box.clientWidth * (narrow ? 0.7 : 0.35);
 
   /** Starts a swipe where the phone is now. */
   function begin() {
     const from = trip?.at.value ?? stopAt(scroll.value, stops.length);
     taught = true;
-    return (trip = { at: trip?.at ?? new Follower(from, 9), from });
+    // The next swipe may come before the phone has arrived: it counts from where the phone is going.
+    return (trip = { at: trip?.at ?? new Follower(from, PACE), from, near: trip?.goal ?? Math.round(from) });
   }
   function finish(goal: number) {
     if (!trip) return;
@@ -207,17 +213,17 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
     },
     move(way) {
       if (!trip) return;
-      const near = Math.round(trip.from);
+      const { near } = trip;
       trip.at.jump(clamp(trip.from - way / reach(), Math.max(0, near - 1), Math.min(stops.length - 1, near + 1)));
     },
     end(speed) {
       if (!trip) return;
-      const near = Math.round(trip.from);
+      const { near } = trip;
       const pace = clamp(-speed / reach(), -6, 6);
       // A short quick swipe is enough, a slow one has to go a quarter of the way.
-      const way = trip.at.value + pace * 0.18 - near;
+      const way = trip.at.value - trip.from + pace * 0.18;
       const goal = clamp(near + (Math.abs(way) > 0.25 ? Math.sign(way) : 0), 0, stops.length - 1);
-      trip.at.speed = pace;
+      trip.at.speed = clamp(pace, -PUSH, PUSH);
       finish(goal);
     },
   });
@@ -328,7 +334,7 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
       if (rested > 0.9) {
         begin();
         finish(1);
-        trip!.at.speed = 4;
+        trip!.at.speed = 2;
       }
     }
     const turn = still ? Math.round(raw) : eager(raw);
