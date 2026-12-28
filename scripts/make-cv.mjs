@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
-const SITE = process.env.SITE ?? "https://nurel-portfolio.vercel.app";
+const SITE = process.env.SITE ?? "https://nurelmamytov.vercel.app";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const NEXT = "http://127.0.0.1:3217";
 

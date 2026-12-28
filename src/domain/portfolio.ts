@@ -49,6 +49,7 @@ export type Profile = {
   contacts: ContactLink[];
 };
 
-export type Service = { id: "app" | "site" | "game"; title: string; text: string };
+/** `example` is a real project that shows the service. */
+export type Service = { id: "app" | "site" | "game"; title: string; text: string; example: { project: string; title: string; shot: Shot } };
 export type Step = { title: string; text: string };
 export type Offer = { services: Service[]; steps: Step[] };

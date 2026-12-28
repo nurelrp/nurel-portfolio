@@ -73,8 +73,14 @@ function buildStage(stages: (Show | undefined)[], still: boolean) {
 }
 let stageOnce: ReturnType<typeof buildStage> | undefined;
 
-/** Runs the phone inside `.show`. Returns a function that stops it. Throws when the device has no WebGL. */
-export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): () => void {
+/** `dive`: the phone flies at the viewer until its screen fills the window, then `done` is called. */
+export type PhoneRun = { stop(): void; dive(done: () => void): void };
+
+/** Seconds of the flight into a project. */
+const DIVE = 0.8;
+
+/** Runs the phone inside `.show`. Throws when the device has no WebGL. */
+export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): PhoneRun {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stages: (Show | undefined)[] = [undefined, ...shows, undefined];
   const last = stages.length - 1;
@@ -135,6 +141,8 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   if (scroll.value > 0.2) state.opened = state.power = 1;
   const base = new THREE.Color(), glow = new THREE.Color();
   let shown = -1, started = 0, before = 0, frames = 0;
+  let diving: { start?: number; done: () => void } | undefined;
+  const veil = box.querySelector<HTMLElement>(".show-veil")!;
 
   function moveText(stage: number, next: number, turn: number, beat: number) {
     const half = swiped(stages[stage], stages[next]) ? 0.5 : 0.46;
@@ -189,6 +197,26 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     phone.rotateZ(at("turnZ") + Math.sin(time * 0.8) * 0.012 * idle);
 
     const visible = turn < 0.5 ? stage : next;
+    if (diving) {
+      // By the clock, not by frames: a slow phone shows fewer frames, but the flight is not longer.
+      diving.start ??= time;
+      const flown = Math.min(1, (time - diving.start) / DIVE);
+      const part = soft(flown) ** 1.4;
+      const wide = !!stages[visible]?.wide;
+      // The screen of the phone has to cover the window from edge to edge.
+      const across = wide ? PHONE_HEIGHT : PHONE_HEIGHT * 0.445;
+      const down = wide ? PHONE_HEIGHT * 0.445 : PHONE_HEIGHT;
+      const cover = Math.max((VIEW * camera.aspect) / across, VIEW / down);
+      const { scale, position: place, rotation } = phone;
+      scale.setScalar(mix(scale.x, cover, part));
+      place.set(mix(place.x, 0, part), mix(place.y, 0, part), 0);
+      rotation.set(mix(rotation.x, 0, part), mix(rotation.y, Math.round(rotation.y / (Math.PI * 2)) * Math.PI * 2, part), mix(rotation.z, wide ? Math.PI / 2 : 0, part));
+      veil.style.opacity = String(soft(clamp((flown - 0.5) / 0.45)));
+      if (flown >= 1) {
+        diving.done();
+        diving.done = () => {};
+      }
+    }
     const { map, screen } = screens[visible];
     if (visible !== shown) {
       shown = visible;
@@ -237,7 +265,14 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   sizes.observe(box);
   addEventListener("pointermove", onPointer, { passive: true });
 
-  return () => {
+  const dive = (done: () => void) => {
+    if (diving) return;
+    diving = { done };
+    root.dataset.diving = "";
+  };
+  const stop = () => {
+    delete root.dataset.diving;
+    veil.style.opacity = "0";
     watcher.disconnect();
     sizes.disconnect();
     removeEventListener("pointermove", onPointer);
@@ -246,4 +281,5 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     // A newer page may already have taken the phone.
     if (canvas.parentElement && box.contains(canvas)) canvas.remove();
   };
+  return { stop, dive };
 }

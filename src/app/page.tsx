@@ -9,7 +9,6 @@ import { PageTransition } from "@/presentation/page-transition";
 import { ProjectGrid } from "@/presentation/project-grid";
 import { ServiceList } from "@/presentation/service-list";
 import { Showcase } from "@/presentation/showcase";
-import { LetterHeading, Words } from "@/presentation/split-text";
 import { Leopard } from "@/presentation/leopard";
 import { deliverMessage } from "./actions";
 
@@ -33,12 +32,11 @@ export default function Page() {
           <ProjectGrid projects={others} />
         </section>
         <section id="offer">
-          <LetterHeading>Что сделаю для вас</LetterHeading>
+          <h2>Что сделаю для вас</h2>
           <ServiceList services={offer.services} />
         </section>
         <section className="how steps">
-          <LetterHeading>Как идёт работа</LetterHeading>
-          <div className="track">
+          <h2>Как идёт работа</h2>
           <ol>
             {offer.steps.map(({ title, text }) => (
               <li key={title}>
@@ -47,26 +45,26 @@ export default function Page() {
               </li>
             ))}
           </ol>
-          <div className="runner" aria-hidden="true"><img src="/logo.svg" alt="" width={54} height={54} /></div>
-          </div>
           <a className="btn" href="#msg">Написать о задаче</a>
         </section>
         <section id="cv" className="cv">
-          <LetterHeading>Резюме</LetterHeading>
+          <div className="cv-head">
+          <h2>Резюме</h2>
           {/* Made by `npm run cv` from the print look of this page. */}
           <a className="btn" href="/cv.pdf" download="Nurel-Mamytov-CV.pdf">Скачать CV, PDF</a>
+          </div>
           <dl>
             {profile.resume.map(({ title, text }) => (
               <div className="row" key={title}>
                 <dt>{title}</dt>
-                <dd><Words>{text}</Words></dd>
+                <dd>{text}</dd>
               </div>
             ))}
           </dl>
         </section>
         <div className="end" id="msg">
           <div className="peek"><Leopard /></div>
-          <LetterHeading>Есть задача?</LetterHeading>
+          <h2>Есть задача?</h2>
           <div className="reach">
             <ContactForm chatUrl={whatsapp.url} deliver={deliverMessage} />
             <ul>
