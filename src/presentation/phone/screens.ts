@@ -12,8 +12,8 @@ export type Screen = {
   warm(): Promise<void>;
   play(): void;
   pause(): void;
-  /** Returns true when the picture has changed. */
-  draw(time: number, beat: number, look: Look): boolean;
+  /** Returns true when the picture has changed. `sideways`: the next picture comes from the side, as in a swipe. */
+  draw(time: number, beat: number, look: Look, sideways?: boolean): boolean;
 };
 
 async function svgImage(edit: (svg: string) => string) {
@@ -106,10 +106,11 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
     return `rgb(${red},${green},${blue})`;
   }
 
-  function put(item: Media, shift: number) {
+  function put(item: Media, shift: number, sideways = false) {
     const [w, h] = sizeOf(item);
     g.save();
-    g.translate(wide ? shift * W : 0, wide ? 0 : shift * H);
+    if (wide || sideways) g.translate(shift * W, 0);
+    else g.translate(0, shift * H);
     g.beginPath();
     g.rect(0, 0, W, H);
     g.clip();
@@ -157,7 +158,7 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
     pause() {
       for (const item of media.values()) if (isVideo(item)) item.pause();
     },
-    draw(_time, beat) {
+    draw(_time, beat, _look, sideways) {
       const index = Math.min(beats.length - 1, Math.floor(beat));
       const slide = soft(clamp((beat - index - 0.15) / 0.7));
       for (const [src, item] of media) {
@@ -171,7 +172,7 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
       const now = wanted && ready(wanted) ? wanted : [...media.values()].find(ready);
       const next = beats[index + 1] && media.get(beats[index + 1].src);
       if (!now || (slide > 0 && next && !ready(next))) return false;
-      const key = [index, now === wanted, slide, isVideo(now) ? now.currentTime : 0].join();
+      const key = [index, now === wanted, slide, !!slide && sideways, isVideo(now) ? now.currentTime : 0].join();
       if (key === drawn) return false;
       drawn = key;
       g.save();
@@ -180,8 +181,8 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
         g.rotate(Math.PI / 2);
       }
       if (next && next !== now && slide > 0) {
-        put(now, -slide);
-        put(next, 1 - slide);
+        put(now, -slide, sideways);
+        put(next, 1 - slide, sideways);
       } else put(now, 0);
       g.restore();
       return true;

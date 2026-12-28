@@ -1,67 +1,43 @@
 /**
- * Scroll plan of the first page, measured in screen heights.
- * A stage stands still while its beats (screens of one project) change, then the phone turns to the next stage.
+ * Plan of the first page. Scrolling brings the reader from the name to the projects and then on to the rest of the page.
+ * What the phone shows changes only with a swipe: from stop to stop.
  */
+
+/** One full screen of the show. `stage` 0 is the name, then the projects, then the last words; `beat` is a screen of a project. */
+export type Stop = { stage: number; beat: number };
+
+/** All distances of the scroll are in screen heights. First the name stands still, then the phone turns to the projects. */
+export const PAUSE = 0.1;
 export const TURN = 0.75;
-
-/** Scroll before the first and after the last screen of a project. */
-const REST = 0.08;
-
-export type ShowPlan = { starts: number[]; holds: number[]; beats: number[]; total: number };
-export type ShowPosition = { stage: number; turn: number; beat: number };
+/** Here the projects begin. */
+export const DECK = PAUSE + TURN;
+/** The projects stay for this long, so that a small move of the wheel does not push them away. */
+export const STAY = 0.35;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-/** `beats` holds the number of screens of every stage; 0 is a stage without a project. */
-export function planShow(beats: number[]): ShowPlan {
-  const holds = beats.map((count) => (count ? 2 * REST + (count - 1) * 0.36 : 0.1));
-  const starts: number[] = [];
-  let at = 0;
-  for (const hold of holds) {
-    starts.push(at);
-    at += hold + TURN;
-  }
-  return { starts, holds, beats, total: at - TURN };
+/** `beats` holds the number of screens of every stage; a stage without a project has none and is one stop. */
+export function stopsOf(beats: number[]): Stop[] {
+  return beats.flatMap((count, stage) => Array.from({ length: Math.max(1, count) }, (_, beat) => ({ stage, beat })));
 }
 
-/** Where a link to the stage should land. */
-export function anchorOf(plan: ShowPlan, stage: number): number {
-  if (stage === 0) return 0;
-  return plan.starts[stage] + (stage === plan.starts.length - 1 ? plan.holds[stage] : 0.06);
+/** The first screen of a stage. */
+export function firstStopOf(stops: Stop[], stage: number): number {
+  return Math.max(0, stops.findIndex((stop) => stop.stage === stage));
 }
 
-/** All places where a screen stands still and is seen in full. */
-function restsOf(plan: ShowPlan): number[] {
-  return plan.starts.flatMap((start, stage) => {
-    const step = (plan.holds[stage] - 2 * REST) / (plan.beats[stage] - 1);
-    return Array.from({ length: Math.max(1, plan.beats[stage]) }, (_, beat) => (beat ? start + REST + beat * step : anchorOf(plan, stage)));
-  });
+/** How far the way from the name to the projects is: 0 is the name, 1 is the projects. */
+export function turnAt(position: number): number {
+  const part = clamp((position - PAUSE) / TURN);
+  return part > 0.995 ? 1 : part; // the browser rounds the scroll to pixels
 }
 
-/** This part of the way is enough to go on to the next screen; less is an accident. */
+/** This part of the way is enough to go on; less is an accident. */
 const ENOUGH = 0.12;
 
-/** Where the show comes to rest when the reader stops at `position`, so that it never stays between two screens. */
-export function restAt(plan: ShowPlan, position: number, direction: number): number {
-  const rests = restsOf(plan);
-  const after = rests.findIndex((rest) => rest >= position);
-  if (after === -1) return plan.total;
-  if (after === 0) return rests[0];
-  const from = rests[after - 1], to = rests[after];
-  const part = (position - from) / (to - from);
-  if (direction > 0) return part > ENOUGH ? to : from;
-  return part < 1 - ENOUGH ? from : to;
-}
-
-export function locate(plan: ShowPlan, position: number): ShowPosition {
-  const last = plan.starts.length - 1;
-  let stage = last;
-  while (stage > 0 && position < plan.starts[stage]) stage--;
-  const inside = position - plan.starts[stage];
-  const count = plan.beats[stage];
-  return {
-    stage,
-    turn: stage === last ? 0 : clamp((inside - plan.holds[stage]) / TURN),
-    beat: count > 1 ? clamp((inside - REST) / (plan.holds[stage] - 2 * REST)) * (count - 1) : 0,
-  };
+/** Where the page comes to rest when the reader stops at `position`, so that it never stays between the name and the projects. */
+export function restAt(position: number, direction: number): number {
+  if (position <= 0 || position >= DECK) return position;
+  const part = position / DECK;
+  return (direction > 0 ? part > ENOUGH : part >= 1 - ENOUGH) ? DECK : 0;
 }

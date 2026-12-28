@@ -1,71 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { anchorOf, locate, planShow, restAt, TURN } from "./show";
+import { DECK, firstStopOf, PAUSE, restAt, stopsOf, turnAt } from "./show";
 
-const plan = planShow([0, 2, 1, 3, 0]);
+const stops = stopsOf([0, 2, 1, 3, 0]);
 
-describe("planShow", () => {
-  it("puts the stages one after another with a turn between them", () => {
-    plan.starts.slice(1).forEach((start, i) => expect(start).toBeCloseTo(plan.starts[i] + plan.holds[i] + TURN));
-    expect(plan.total).toBeCloseTo(plan.starts[4] + plan.holds[4]);
+describe("stopsOf", () => {
+  it("has a stop for every screen, in the order of reading", () => {
+    expect(stops.map(({ stage, beat }) => `${stage}.${beat}`)).toEqual(["0.0", "1.0", "1.1", "2.0", "3.0", "3.1", "3.2", "4.0"]);
+  });
+
+  it("brings something new with every step", () => {
+    expect(new Set(stops.map((stop) => JSON.stringify(stop))).size).toBe(stops.length);
   });
 });
 
-describe("locate", () => {
-  it("starts at the first stage and ends at the last one", () => {
-    expect(locate(plan, 0)).toEqual({ stage: 0, turn: 0, beat: 0 });
-    expect(locate(plan, plan.total)).toEqual({ stage: 4, turn: 0, beat: 0 });
+describe("firstStopOf", () => {
+  it("opens a project with its first screen", () => {
+    [0, 1, 2, 3, 4].forEach((stage) => expect(stops[firstStopOf(stops, stage)]).toEqual({ stage, beat: 0 }));
   });
 
-  it("never leaves the plan", () => {
-    expect(locate(plan, -1).stage).toBe(0);
-    expect(locate(plan, 99)).toEqual({ stage: 4, turn: 0, beat: 0 });
-  });
-
-  it("shows every screen of a project before the phone turns", () => {
-    const { stage, turn, beat } = locate(plan, plan.starts[3] + plan.holds[3]);
-    expect(stage).toBe(3);
-    expect(turn).toBeCloseTo(0);
-    expect(beat).toBeCloseTo(2);
-  });
-
-  it("is halfway through the turn between two stages", () => {
-    expect(locate(plan, plan.starts[2] - TURN / 2).turn).toBeCloseTo(0.5);
+  it("falls back to the beginning when there is no such stage", () => {
+    expect(firstStopOf(stops, 9)).toBe(0);
   });
 });
 
-describe("anchorOf", () => {
-  it("lands on a still stage with its first screen", () => {
-    [1, 2, 3].forEach((stage) => expect(locate(plan, anchorOf(plan, stage))).toEqual({ stage, turn: 0, beat: 0 }));
+describe("turnAt", () => {
+  it("goes from the name to the projects and stays there", () => {
+    expect(turnAt(0)).toBe(0);
+    expect(turnAt(PAUSE)).toBe(0);
+    expect(turnAt((PAUSE + DECK) / 2)).toBeCloseTo(0.5);
+    expect(turnAt(DECK)).toBe(1);
+    expect(turnAt(99)).toBe(1);
   });
 });
 
 describe("restAt", () => {
-  const middle = plan.starts[2] - TURN / 2;
-
-  it("goes on in the direction of the reader when a turn is not finished", () => {
-    expect(restAt(plan, middle, 1)).toBe(anchorOf(plan, 2));
-    expect(locate(plan, restAt(plan, middle, -1))).toMatchObject({ stage: 1, turn: 0 });
+  it("goes on in the direction of the reader when the way is not finished", () => {
+    expect(restAt(DECK / 2, 1)).toBe(DECK);
+    expect(restAt(DECK / 2, -1)).toBe(0);
   });
 
   it("goes back after a move that was too small", () => {
-    const start = anchorOf(plan, 2);
-    expect(restAt(plan, start + 0.02, 1)).toBe(start);
-    expect(restAt(plan, start - 0.02, -1)).toBe(start);
+    expect(restAt(0.03, 1)).toBe(0);
+    expect(restAt(DECK - 0.03, -1)).toBe(DECK);
   });
 
-  it("stays where a screen already stands still", () => {
-    for (let position = 0; position <= plan.total; position += 0.05) {
-      const rest = restAt(plan, position, 1);
-      expect(restAt(plan, rest, 1)).toBe(rest);
-      expect(restAt(plan, rest, -1)).toBe(rest);
-      const { turn, beat } = locate(plan, rest);
-      expect(turn).toBe(0);
-      expect(beat).toBeCloseTo(Math.round(beat));
-    }
-  });
-
-  it("never leaves the plan", () => {
-    expect(restAt(plan, -1, -1)).toBe(0);
-    expect(restAt(plan, 99, 1)).toBe(plan.total);
+  it("does not hold the reader anywhere else", () => {
+    [0, DECK, DECK + 0.2, 7].forEach((position) => {
+      expect(restAt(position, 1)).toBe(position);
+      expect(restAt(position, -1)).toBe(position);
+    });
   });
 });

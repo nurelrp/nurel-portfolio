@@ -2,6 +2,8 @@ export const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max
 export const mix = (from: number, to: number, part: number) => from + (to - from) * part;
 /** Slow start and slow end, without a rush in the middle. */
 export const soft = (part: number) => (1 - Math.cos(Math.PI * part)) / 2;
+/** The part whose `soft` is this value. */
+export const unsoft = (value: number) => Math.acos(1 - 2 * value) / Math.PI;
 /** Like `soft`, but it moves from the very first step of the wheel. */
 export const eager = (part: number) => mix(part, soft(part), 0.6);
 export const outExpo = (part: number) => (part >= 1 ? 1 : 1 - 2 ** (-10 * part));
