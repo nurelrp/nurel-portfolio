@@ -202,8 +202,9 @@ video.cover{width:auto;max-width:100%;height:min(74svh,700px);aspect-ratio:9/16;
  .sub{inset:auto 20px 22px;width:auto}.sub p{font-size:18px;margin-bottom:12px}
  .txt,.wish .txt{inset:auto 20px 30px;translate:none;width:auto}.work h2{font-size:46px}.wish h2{font-size:52px}.txt .kind{margin-bottom:6px}.beats{margin-top:10px;font-size:18px}.txt .btns{margin-top:18px}.wish .txt p{margin-top:10px;font-size:18px}
  /* On a phone the list of projects is a column of dots. */
- /* A finger needs no arrows. */
- .show-steps{display:none}
+ /* A finger needs no arrows, a mouse in a narrow window does. */
+ .show-steps{display:none;right:20px;top:auto;bottom:30px}
+ @media(hover:hover) and (min-width:480px){.show-steps{display:flex}}
  .show-list{right:4px;top:41%;gap:0}.show-list a,.show-list a:hover{position:relative;width:34px;height:30px;padding:0;opacity:1}.show-list a[aria-current]{translate:none}
  .show-list span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .show-list a::after{content:"";position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:7px;height:7px;border-radius:9px;background:currentColor;opacity:.5}.show-list a[aria-current]::after{height:22px;opacity:1}

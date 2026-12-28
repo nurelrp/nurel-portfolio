@@ -64,8 +64,8 @@ export function watchSwipe(box: HTMLElement, { start, move, end }: Handlers) {
   };
 }
 
-/** Calls `rest` when the page has stopped and no finger holds it. `direction`: 1 is down, -1 is up. */
-export function watchRest(rest: (direction: number) => void) {
+/** Calls `rest` when the page has stopped and no finger holds it (`direction`: 1 is down, -1 is up) and `touch` when a finger comes down. */
+export function watchRest(rest: (direction: number) => void, touch: () => void) {
   // Older Safari has no `scrollend`: there a pause means the end.
   const signalled = "onscrollend" in window;
   let before = scrollY, direction = 1, touching = false, timer = 0;
@@ -84,6 +84,7 @@ export function watchRest(rest: (direction: number) => void) {
   };
   const onEnd = () => wait(90);
   const onTouch = (event: TouchEvent) => {
+    if (!touching && event.touches.length) touch();
     touching = event.touches.length > 0;
     if (!touching) wait(170);
   };

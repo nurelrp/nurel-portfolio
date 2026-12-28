@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DECK, firstStopOf, PAUSE, restAt, stopsOf, turnAt } from "./show";
+import { firstStopOf, placeOf, restAt, stopAt, stopsOf } from "./show";
 
 const stops = stopsOf([0, 2, 1, 3, 0]);
 
@@ -23,31 +23,49 @@ describe("firstStopOf", () => {
   });
 });
 
-describe("turnAt", () => {
-  it("goes from the name to the projects and stays there", () => {
-    expect(turnAt(0)).toBe(0);
-    expect(turnAt(PAUSE)).toBe(0);
-    expect(turnAt((PAUSE + DECK) / 2)).toBeCloseTo(0.5);
-    expect(turnAt(DECK)).toBe(1);
-    expect(turnAt(99)).toBe(1);
+describe("stopAt", () => {
+  it("sees every stop at its own place, also when the browser rounds the scroll", () => {
+    stops.forEach((_, stop) => {
+      expect(stopAt(placeOf(stop), stops.length)).toBe(stop);
+      expect(stopAt(placeOf(stop) + 0.001, stops.length)).toBe(stop);
+      expect(stopAt(placeOf(stop) - 0.001, stops.length)).toBe(stop);
+    });
+  });
+
+  it("only goes forward and never leaves the show", () => {
+    let before = 0;
+    for (let position = -1; position < 20; position += 0.03) {
+      const now = stopAt(position, stops.length);
+      expect(now).toBeGreaterThanOrEqual(before);
+      before = now;
+    }
+    expect(before).toBe(stops.length - 1);
   });
 });
 
 describe("restAt", () => {
+  const rest = (position: number, direction: number) => restAt(position, direction, stops.length);
+
   it("goes on in the direction of the reader when the way is not finished", () => {
-    expect(restAt(DECK / 2, 1)).toBe(DECK);
-    expect(restAt(DECK / 2, -1)).toBe(0);
+    for (let stop = 1; stop < stops.length; stop++) {
+      const middle = (placeOf(stop - 1) + placeOf(stop)) / 2;
+      expect(rest(middle, 1)).toBeCloseTo(placeOf(stop));
+      expect(rest(middle, -1)).toBeCloseTo(placeOf(stop - 1));
+    }
   });
 
   it("goes back after a move that was too small", () => {
-    expect(restAt(0.03, 1)).toBe(0);
-    expect(restAt(DECK - 0.03, -1)).toBe(DECK);
+    expect(rest(placeOf(3) + 0.03, 1)).toBeCloseTo(placeOf(3));
+    expect(rest(placeOf(3) - 0.03, -1)).toBeCloseTo(placeOf(3));
   });
 
-  it("does not hold the reader anywhere else", () => {
-    [0, DECK, DECK + 0.2, 7].forEach((position) => {
-      expect(restAt(position, 1)).toBe(position);
-      expect(restAt(position, -1)).toBe(position);
-    });
+  it("stays where a screen is seen in full", () => {
+    stops.forEach((_, stop) => [1, -1].forEach((direction) => expect(rest(placeOf(stop), direction)).toBeCloseTo(placeOf(stop))));
+  });
+
+  it("does not hold the reader after the show", () => {
+    const after = placeOf(stops.length - 1) + 0.4;
+    expect(rest(after, 1)).toBe(after);
+    expect(rest(after, -1)).toBe(after);
   });
 });

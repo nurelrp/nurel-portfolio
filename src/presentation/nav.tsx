@@ -10,6 +10,9 @@ const SECTIONS = [
   { id: "msg", label: "Написать" },
 ];
 
+/** A second click on the same link does not change the address, and then the router leaves the page where it is. */
+const show = (id: string) => document.getElementById(id)?.scrollIntoView();
+
 export function Nav() {
   const [current, setCurrent] = useState("");
 
@@ -31,11 +34,11 @@ export function Nav() {
 
   return (
     <nav aria-label="Разделы">
-      <Link href="/#top">
+      <Link href="/#top" onClick={() => show("top")}>
         <img src="/logo.svg" alt="На главную" width={40} height={40} />
       </Link>
       {SECTIONS.map(({ id, label }) => (
-        <Link key={id} href={`/#${id}`} aria-current={current === id ? "true" : undefined}>
+        <Link key={id} href={`/#${id}`} aria-current={current === id ? "true" : undefined} onClick={() => show(id)}>
           {label}
         </Link>
       ))}

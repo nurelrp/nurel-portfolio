@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import type { Profile, Project } from "@/domain/portfolio";
-import { DECK, STAY } from "@/domain/show";
+import { firstStopOf, placeOf, STAY, stopsOf } from "@/domain/show";
 
 type Props = { profile: Profile; projects: Project[]; others: Project[] };
 
@@ -15,12 +15,13 @@ type PhoneRun = import("./phone/scene").PhoneRun;
 type StartPhone = typeof import("./phone/scene").startPhone;
 let startPhone: StartPhone | undefined;
 
-/** The first page: scrolling turns a 3D phone from the name to the projects, swipes show one after another. */
+/** The first page: a 3D phone shows the projects, one screen after another, with a swipe or a scroll. */
 export function Showcase({ profile, projects, others }: Props) {
   const root = useRef<HTMLElement>(null);
   const phone = useRef<PhoneRun>(undefined);
   const router = useRouter();
-  const deck = `calc(${DECK} * 100lvh)`;
+  const stops = stopsOf([0, ...projects.map(({ show }) => show.beats.length), 0]);
+  const at = (stop: number) => `calc(${placeOf(stop)} * 100lvh)`;
 
   useLayoutEffect(() => {
     const element = root.current;
@@ -62,10 +63,10 @@ export function Showcase({ profile, projects, others }: Props) {
   }
 
   return (
-    <header ref={root} className="show" id="top" style={{ height: `calc(${DECK + STAY + 1} * 100lvh)` }}>
-      <div className="show-area" id="work" style={{ top: deck, bottom: 0 }} />
-      {projects.map(({ id }) => (
-        <span key={id} className="show-anchor" id={`show-${id}`} style={{ top: deck }} />
+    <header ref={root} className="show" id="top" style={{ height: `calc(${placeOf(stops.length - 1) + STAY + 1} * 100lvh)` }}>
+      <div className="show-area" id="work" style={{ top: at(1), bottom: 0 }} />
+      {stops.map(({ stage }, stop) => (
+        <span key={stop} className="show-anchor" id={stage && firstStopOf(stops, stage) === stop && projects[stage - 1] ? `show-${projects[stage - 1].id}` : undefined} style={{ top: at(stop) }} />
       ))}
         <div className="show-view">
           <div className="scene intro">
