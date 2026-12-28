@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import type { Show } from "@/domain/portfolio";
-import { locate, TURN, type ShowPlan } from "@/domain/show";
+import { anchorOf, locate, restAt, TURN, type ShowPlan } from "@/domain/show";
 import { clamp, eager, Follower, mix, outExpo, soft } from "./easing";
 import { createPhone, createStudio, createTexture, PHONE_HEIGHT } from "./model";
 import { calm, leopardScreen, pictureOf, projectScreen } from "./screens";
+import { watchRest, watchSwipe } from "./swipe";
 
 const LIGHT = { base: "#2aa9ff", glow: "#9fe0ff" };
 const DISTANCE = 9;
@@ -149,7 +150,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
 
   const goal = () => clamp((scrollY - top) / unit, 0, plan.total);
   resize();
-  const scroll = new Follower(goal(), 5.5);
+  const scroll = new Follower(goal(), 9);
   if (scroll.value > 0.2) state.opened = state.power = 1;
   const base = new THREE.Color(), glow = new THREE.Color();
   let aim = scroll.value;
@@ -157,7 +158,83 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
   let diving: { start?: number; done: () => void } | undefined;
   const veil = box.querySelector<HTMLElement>(".show-veil")!;
 
-  function moveText(stage: number, next: number, turn: number, beat: number) {
+  /**
+   * A sideways swipe goes from project to project and passes over the other screens of a project.
+   * `at` counts in projects: 1.5 is halfway between the first and the second. `home` is where the swipe began.
+   */
+  let trip: { home: { stage: number; position: number; beat: number }; at: Follower; from: number; goal?: number } | undefined;
+  const placeOf = (stage: number) => (trip?.home.stage === stage ? trip.home.position : plan.starts[stage]);
+  const beatOf = (stage: number) => (trip?.home.stage === stage ? trip.home.beat : 0);
+  const reach = () => box.clientWidth * (narrow ? 0.7 : 0.35);
+
+  /** Moves the page without showing it: the phone follows on its own. */
+  function moveTo(position: number) {
+    scrollTo({ top: top + position * unit, behavior: "instant" });
+    aim = goal();
+  }
+
+  const unwatchSwipe = watchSwipe(box, {
+    start() {
+      if (diving || (scrollY - top) / unit > plan.total + 0.05) return false;
+      if (trip) {
+        trip.from = trip.at.value;
+        trip.goal = undefined;
+        return true;
+      }
+      const { stage, turn, beat } = locate(plan, scroll.value);
+      const position = turn ? plan.starts[stage] + plan.holds[stage] : scroll.value;
+      trip = { home: { stage, position, beat }, at: new Follower(stage + turn, 9), from: stage + turn };
+      return true;
+    },
+    move(way) {
+      if (!trip) return;
+      const near = Math.round(trip.from);
+      trip.at.jump(clamp(trip.from - way / reach(), Math.max(0, near - 1), Math.min(last, near + 1)));
+    },
+    end(speed) {
+      if (!trip) return;
+      const near = Math.round(trip.from);
+      const pace = clamp(-speed / reach(), -6, 6);
+      // A short quick swipe is enough, a slow one has to go a quarter of the way.
+      const way = trip.at.value + pace * 0.18 - near;
+      trip.goal = clamp(near + (Math.abs(way) > 0.25 ? Math.sign(way) : 0), 0, last);
+      trip.at.speed = pace;
+      moveTo(trip.goal === trip.home.stage ? restAt(plan, trip.home.position, 1) : anchorOf(plan, trip.goal));
+    },
+  });
+
+  const unwatchRest = watchRest((direction) => {
+    const position = (scrollY - top) / unit;
+    if (still || trip || diving || position <= 0 || position >= plan.total) return;
+    const rest = restAt(plan, position, direction);
+    if (Math.abs(rest - position) * unit > 1.5) moveTo(rest);
+  });
+
+  /** What the phone shows now. `beat` and `nextBeat` are the screens of the two projects. */
+  function whereabouts(target: number, seconds: number) {
+    if (trip) {
+      const { at, goal: end } = trip;
+      if (end !== undefined) {
+        const gap = at.value - end;
+        at.step(end, seconds);
+        if (still || gap * (at.value - end) <= 0) at.jump(end); // it has arrived; no swing to the other side
+        if (at.value === end) {
+          scroll.jump(placeOf(end));
+          trip = undefined;
+        }
+      }
+    }
+    if (!trip) {
+      const position = still ? target : scroll.step(target, seconds);
+      return { position, nextBeat: 0, ...locate(plan, position) };
+    }
+    const stage = Math.min(last, Math.floor(trip.at.value));
+    const next = Math.min(last, stage + 1);
+    const turn = trip.at.value - stage;
+    return { position: mix(placeOf(stage), placeOf(next), turn), stage, turn, beat: beatOf(stage), nextBeat: beatOf(next) };
+  }
+
+  function moveText(stage: number, next: number, turn: number, beat: number, nextBeat: number) {
     const half = swiped(stages[stage], stages[next]) ? 0.5 : 0.46;
     scenes.forEach((scene, index) => {
       const part = index === stage ? 1 - clamp(turn / half) : index === next ? clamp((turn - 1 + half) / half) : 0;
@@ -167,11 +244,14 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
       if (!seen) return;
       const direction = index === stage ? -1 : 1;
       if (index && !still) {
-        [...scene.firstElementChild!.children].forEach((line, order) => {
-          (line as HTMLElement).style.transform = `translateY(${direction * (1 - seen) * (44 + order * 30)}px)`;
+        // The text goes where the finger goes. The line in front moves the most, so the lines never meet.
+        const lines = [...scene.firstElementChild!.children] as HTMLElement[];
+        lines.forEach((line, order) => {
+          const place = direction < 0 ? lines.length - 1 - order : order;
+          line.style.transform = `translate${trip ? "X" : "Y"}(${direction * (1 - seen) * (44 + place * 30)}px)`;
         });
       }
-      const current = index === stage ? beat : 0;
+      const current = index === stage ? beat : nextBeat;
       scene.querySelectorAll<HTMLElement>(".beats p").forEach((line, order) => {
         line.style.opacity = String(soft(clamp(1 - (Math.abs(current - order) - 0.12) / 0.38)));
         if (!still) line.style.transform = `translateY(${clamp((order - current) * 2, -1, 1) * 24}px)`;
@@ -190,11 +270,13 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
     // A new page gets its scroll position a moment later: go there at once, without running through all projects.
     // The same after a click on a link: no wheel or finger moves the page so far in one frame.
     const target = goal();
-    if (frames++ < 6 || Math.abs(target - aim) > LEAP) scroll.jump(target);
+    if (frames++ < 6 || Math.abs(target - aim) > LEAP) {
+      trip = undefined;
+      scroll.jump(target);
+    }
     aim = target;
 
-    const position = still ? target : scroll.step(target, seconds);
-    const { stage, turn: raw, beat } = locate(plan, position);
+    const { position, stage, turn: raw, beat, nextBeat } = whereabouts(target, seconds);
     const next = Math.min(last, stage + 1);
     const turn = still ? Math.round(raw) : eager(raw);
     const swipes = swiped(stages[stage], stages[next]);
@@ -203,8 +285,8 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
     const lookX = still ? 0 : look.x.step(pointer.x, seconds);
     const lookY = still ? 0 : look.y.step(pointer.y, seconds);
     const idle = still ? 0 : 1;
-    const inside = clamp((position - plan.starts[stage]) / plan.holds[stage]) * 2 - 1;
-    const sway = still ? 0 : mix(inside, -1, turn) * SWAY;
+    const lean = (index: number, place: number) => clamp((place - plan.starts[index]) / plan.holds[index]) * 2 - 1;
+    const sway = still ? 0 : mix(lean(stage, trip ? placeOf(stage) : position), trip ? lean(next, placeOf(next)) : -1, turn) * SWAY;
     const enter = state.opened < 1 ? 1 - outExpo(clamp(age / 2.1)) : 0; // first show: the phone flies up and spins
 
     phone.scale.setScalar((at("size") / PHONE_HEIGHT) * (1 - Math.sin(turn * Math.PI) * (swipes ? 0.05 : 0.13)) * (1 - enter * 0.35));
@@ -242,13 +324,13 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
       links.forEach((link, index) => (index + 1 === visible ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
     }
     screen.play();
-    if (screen.draw(time, visible === stage ? beat : 0, { x: lookX, y: lookY })) map.needsUpdate = true;
+    if (screen.draw(time, visible === stage ? beat : nextBeat, { x: lookX, y: lookY })) map.needsUpdate = true;
     swipe.swipe.value = 0;
     if (swipes && turn > 0 && turn < 1 && !still) {
       const other = visible === stage ? next : stage;
       const side = screens[other];
       side.screen.load();
-      if (side.screen.draw(time, other === stage ? beat : 0, { x: 0, y: 0 })) side.map.needsUpdate = true;
+      if (side.screen.draw(time, other === stage ? beat : nextBeat, { x: 0, y: 0 })) side.map.needsUpdate = true;
       display.map = screens[stage].map;
       swipe.nextMap.value = screens[next].map;
       swipe.swipe.value = turn; // already eased: easing it twice makes a jerk in the middle
@@ -260,7 +342,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
     box.style.setProperty("--glow", `#${glow.getHexString()}`);
     for (const light of lights) light.color.copy(glow);
 
-    moveText(stage, next, still ? turn : raw, beat);
+    moveText(stage, next, still ? turn : raw, beat, nextBeat);
     const apart = soft(clamp((position - 0.02) / 0.7)) * 46;
     if (!still) name.style.transform = `translateX(${-apart}vw)`;
     const listed = clamp((Math.min(position - plan.starts[1], plan.starts[last] - TURN * 0.75 - position) + 0.2) / 0.2);
@@ -291,6 +373,8 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
     delete root.dataset.diving;
     veil.style.opacity = "0";
     watcher.disconnect();
+    unwatchSwipe();
+    unwatchRest();
     sizes.disconnect();
     removeEventListener("pointermove", onPointer);
     renderer.setAnimationLoop(null);

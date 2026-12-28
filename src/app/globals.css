@@ -32,6 +32,9 @@ h1{font-size:min(12.6vw,24vh);letter-spacing:-.06em}
 .show{position:relative}
 .show-view{position:sticky;top:0;height:100lvh;overflow:clip;color:#fff;background:radial-gradient(75vw 62vh at 50% 104%,var(--glow,#9fe0ff),transparent 72%),var(--base,#2aa9ff)}
 .show-area,.show-anchor{position:absolute;left:0;width:1px;scroll-margin-top:-84px;pointer-events:none}
+/* The browser scrolls up and down, a sideways swipe belongs to the phone. */
+.show-view{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+@media(hover:hover){.show:not([data-flat]) .show-view{cursor:grab}.show .show-view[data-held]{cursor:grabbing}}
 .show canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .scene{position:absolute;inset:0;height:100svh;z-index:3;visibility:hidden;pointer-events:none}
 .scene a,.show-list a{pointer-events:auto}
