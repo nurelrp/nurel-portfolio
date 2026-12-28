@@ -4,7 +4,7 @@ import { placeOf, restAt, STAY, stopAt, stopsOf, type Stop } from "@/domain/show
 import { clamp, eager, Follower, mix, outExpo, soft, unsoft } from "./easing";
 import { createPhone, createStudio, createTexture, PHONE_HEIGHT } from "./model";
 import { calm, leopardScreen, pictureOf, projectScreen } from "./screens";
-import { watchRest, watchSwipe } from "./swipe";
+import { watchRest, watchSwipe, type Axis } from "./swipe";
 
 const LIGHT = { base: "#2aa9ff", glow: "#9fe0ff" };
 const DISTANCE = 9;
@@ -83,10 +83,8 @@ export type PhoneRun = { stop(): void; dive(done: () => void): void };
 const NAV = 66;
 const GAP = 14;
 
-/** How quickly the phone comes to the next screen: a smaller number is slower. 4.5 takes about a second. */
-const PACE = 4.5;
-/** A strong flick starts the movement no faster than this, in screens per second. */
-const PUSH = 1.6;
+/** How quickly the phone comes to the next screen: a smaller number is slower. 5.5 takes a bit more than half a second. */
+const PACE = 5.5;
 
 /** Seconds of the flight into a project. */
 const DIVE = 0.8;
@@ -176,25 +174,33 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
   const veil = box.querySelector<HTMLElement>(".show-veil")!;
 
   /** A swipe on its way. `at` counts in stops: 1.5 is halfway between the first and the second. `near`: the stop it starts from. */
-  let trip: { at: Follower; from: number; near: number; goal?: number } | undefined;
-  const reach = () => box.clientWidth * (narrow ? 0.7 : 0.35);
+  let trip: { axis: Axis; at: Follower; from: number; near: number; goal?: number } | undefined;
+  /** The way of the finger from one screen to the next, in pixels. */
+  const reach = (axis: Axis) => (axis === "y" ? box.clientHeight * 0.55 : box.clientWidth * (narrow ? 0.7 : 0.35));
+  /** Between the first and the last stop a swipe up belongs to the phone. At the ends the page is scrolled as usual. */
+  const upward = () => {
+    const stop = trip?.goal ?? Math.round(stopAt(scroll.value, stops.length));
+    return !still && stop > 0 && stop < stops.length - 1 && (scrollY - top) / unit < end;
+  };
 
   /** Starts a swipe where the phone is now. */
-  function begin() {
+  function begin(axis: Axis) {
     const from = trip?.at.value ?? stopAt(scroll.value, stops.length);
     taught = true;
     // The next swipe may come before the phone has arrived: it counts from where the phone is going.
-    return (trip = { at: trip?.at ?? new Follower(from, PACE), from, near: trip?.goal ?? Math.round(from) });
+    return (trip = { axis, at: trip?.at ?? new Follower(from, PACE), from, near: trip?.goal ?? Math.round(from) });
   }
-  function finish(goal: number) {
+  /** `speed`: of the finger, in stops per second. */
+  function finish(goal: number, speed = 0) {
     if (!trip) return;
     trip.goal = goal;
+    trip.at.launch(goal, speed);
     moveTo(placeOf(goal));
   }
   function step(by: number) {
     if (diving) return;
     const from = trip?.goal ?? Math.round(stopAt(scroll.value, stops.length));
-    begin();
+    begin("x");
     finish(clamp(from + by, 1, stops.length - 1));
   }
 
@@ -206,25 +212,24 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
   }
 
   const unwatchSwipe = watchSwipe(box, {
-    start() {
-      if (diving || (scrollY - top) / unit > end + STAY) return false;
-      begin();
+    start(axis) {
+      if (diving || (scrollY - top) / unit > end + STAY || (axis === "y" && !upward())) return false;
+      begin(axis);
       return true;
     },
     move(way) {
       if (!trip) return;
       const { near } = trip;
-      trip.at.jump(clamp(trip.from - way / reach(), Math.max(0, near - 1), Math.min(stops.length - 1, near + 1)));
+      trip.at.jump(clamp(trip.from - way / reach(trip.axis), Math.max(0, near - 1), Math.min(stops.length - 1, near + 1)));
     },
     end(speed) {
       if (!trip) return;
       const { near } = trip;
-      const pace = clamp(-speed / reach(), -6, 6);
+      const pace = clamp(-speed / reach(trip.axis), -6, 6);
       // A short quick swipe is enough, a slow one has to go a quarter of the way.
       const way = trip.at.value - trip.from + pace * 0.18;
       const goal = clamp(near + (Math.abs(way) > 0.25 ? Math.sign(way) : 0), 0, stops.length - 1);
-      trip.at.speed = clamp(pace, -PUSH, PUSH);
-      finish(goal);
+      finish(goal, pace);
     },
   });
 
@@ -300,13 +305,13 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
         const lines = [...scene.firstElementChild!.children] as HTMLElement[];
         lines.forEach((line, order) => {
           const place = direction < 0 ? lines.length - 1 - order : order;
-          line.style.transform = `translate${trip ? "X" : "Y"}(${direction * (1 - seen) * (44 + place * 30)}px)`;
+          line.style.transform = `translate${trip?.axis === "x" ? "X" : "Y"}(${direction * (1 - seen) * (44 + place * 30)}px)`;
         });
       }
       const current = index === stage ? beat : nextBeat;
       scene.querySelectorAll<HTMLElement>(".beats p").forEach((line, order) => {
         line.style.opacity = String(soft(clamp(1 - (Math.abs(current - order) - 0.12) / 0.38)));
-        if (!still) line.style.transform = `translate${trip ? "X" : "Y"}(${clamp((order - current) * 2, -1, 1) * 24}px)`;
+        if (!still) line.style.transform = `translate${trip?.axis === "x" ? "X" : "Y"}(${clamp((order - current) * 2, -1, 1) * 24}px)`;
       });
     });
   }
@@ -332,7 +337,7 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
     if (!taught && !still && !trip && stage === 1 && !raw) {
       rested += seconds;
       if (rested > 0.9) {
-        begin();
+        begin(narrow ? "y" : "x");
         finish(1);
         trip!.at.speed = 2;
       }
@@ -382,8 +387,11 @@ export function startPhone(root: HTMLElement, shows: Show[]): PhoneRun {
       links.forEach((link, index) => (index + 1 === visible ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
     }
     screen.play();
-    if (screen.draw(time, visible === stage ? beat : nextBeat, { x: lookX, y: lookY }, !!trip)) map.needsUpdate = true;
+    if (screen.draw(time, visible === stage ? beat : nextBeat, { x: lookX, y: lookY }, trip?.axis === "x")) map.needsUpdate = true;
     swipe.swipe.value = 0;
+    swipe.upward.value = trip?.axis !== "x";
+    const touch = upward() ? "pinch-zoom" : "";
+    if (box.style.touchAction !== touch) box.style.touchAction = touch;
     if (swipes && turn > 0 && turn < 1 && !still) {
       const other = visible === stage ? next : stage;
       const side = screens[other];

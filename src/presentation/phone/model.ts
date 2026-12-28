@@ -57,16 +57,16 @@ export function createPhone() {
 
   const glass = face(WIDTH - 0.075, HEIGHT - 0.075, RADIUS - 0.037);
   const display = new THREE.MeshBasicMaterial({ toneMapped: false });
-  // The next screen comes in from the right, as when a finger turns the page.
-  const swipe = { nextMap: { value: null as THREE.Texture | null }, swipe: { value: 0 } };
+  // The next screen comes in from the right or from below, where the finger takes it.
+  const swipe = { nextMap: { value: null as THREE.Texture | null }, swipe: { value: 0 }, upward: { value: false } };
   display.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, swipe);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform sampler2D nextMap;\nuniform float swipe;")
+      .replace("#include <common>", "#include <common>\nuniform sampler2D nextMap;\nuniform float swipe;\nuniform bool upward;")
       .replace("#include <map_fragment>", `
-        vec4 here = texture2D(map, vMapUv + vec2(swipe, 0.0));
-        vec4 there = texture2D(nextMap, vMapUv + vec2(swipe - 1.0, 0.0));
-        diffuseColor *= vMapUv.x + swipe < 1.0 ? here : there;`);
+        vec4 here = texture2D(map, vMapUv + (upward ? vec2(0.0, -swipe) : vec2(swipe, 0.0)));
+        vec4 there = texture2D(nextMap, vMapUv + (upward ? vec2(0.0, 1.0 - swipe) : vec2(swipe - 1.0, 0.0)));
+        diffuseColor *= (upward ? 1.0 - vMapUv.y : vMapUv.x) + swipe < 1.0 ? here : there;`);
   };
   put(new THREE.Mesh(glass, display), 0, 0, front + 0.002);
   const shine = new THREE.MeshPhysicalMaterial({ color: "#000", transparent: true, opacity: 0.1, roughness: 0.05, clearcoat: 1, blending: THREE.AdditiveBlending });

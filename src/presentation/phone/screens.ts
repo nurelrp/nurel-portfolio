@@ -12,7 +12,7 @@ export type Screen = {
   warm(): Promise<void>;
   play(): void;
   pause(): void;
-  /** Returns true when the picture has changed. `sideways`: the next picture comes from the side, as in a swipe. */
+  /** Returns true when the picture has changed. `sideways`: the next picture comes from the side and not from below. */
   draw(time: number, beat: number, look: Look, sideways?: boolean): boolean;
 };
 
@@ -109,7 +109,7 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
   function put(item: Media, shift: number, sideways = false) {
     const [w, h] = sizeOf(item);
     g.save();
-    if (wide || sideways) g.translate(shift * W, 0);
+    if (sideways) g.translate(shift * W, 0);
     else g.translate(0, shift * H);
     g.beginPath();
     g.rect(0, 0, W, H);

@@ -7,6 +7,7 @@ import { Entrances } from "@/presentation/entrances";
 import { Nav } from "@/presentation/nav";
 import { PageTransition } from "@/presentation/page-transition";
 import { ProjectGrid } from "@/presentation/project-grid";
+import { ServicePager } from "@/presentation/service-pager";
 import { ServiceList } from "@/presentation/service-list";
 import { Showcase } from "@/presentation/showcase";
 import { Leopard } from "@/presentation/leopard";
@@ -79,6 +80,7 @@ export default function Page() {
           </div>
         </div>
         <Entrances />
+        <ServicePager />
       </main>
       </PageTransition>
     </>

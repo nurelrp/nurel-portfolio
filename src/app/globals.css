@@ -98,6 +98,7 @@ h3{font-size:25px;font-weight:600;letter-spacing:-.03em;line-height:1.25}
 .services{list-style:none;padding:0;margin:54px calc(var(--side)*-1) 0;view-timeline:--offer block}
 .services li{position:sticky;top:0;min-height:100svh;margin-bottom:30px;border-radius:48px 48px 0 0;padding:92px var(--side) 40px;background:var(--back);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.5fr);gap:0 4vw;overflow:clip;transform-origin:50% 0}
 .services li:last-child{margin-bottom:0}
+.services[data-paged] li{touch-action:pinch-zoom}
 /* Every card has the colours of the work on it. */
 .services .app{--back:#ff9f68}.services .site{--back:#cdbff2}.services .game{--back:#b3122a;color:#fff}
 .services h3{grid-area:1/1/2/3;font-size:min(15vw,30svh);font-weight:800;letter-spacing:-.075em;line-height:.88;margin-left:-.04em}

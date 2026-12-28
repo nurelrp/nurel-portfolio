@@ -1,7 +1,8 @@
+export type Axis = "x" | "y";
 type Handlers = {
-  /** A sideways movement has begun. Returns false when it is not wanted now. */
-  start(): boolean;
-  /** `way`: pixels from the start, to the right is more than 0. */
+  /** A movement has begun. Returns false when it is not wanted now. `pointer`: "touch", "mouse" or "pen". */
+  start(axis: Axis, pointer: string): boolean;
+  /** `way`: pixels from the start, to the right or down is more than 0. */
   move(way: number): void;
   /** `speed`: pixels per second at the moment of letting go. */
   end(speed: number): void;
@@ -10,45 +11,48 @@ type Handlers = {
 /** Pixels before it is clear where the finger goes. */
 const SLOP = 8;
 
-/** Sideways swipes with a finger or a mouse. Up and down stays with the browser (`touch-action` in the styles). */
+/** Swipes with a finger or a mouse. `touch-action` says which of them the browser keeps for scrolling. */
 export function watchSwipe(box: HTMLElement, { start, move, end }: Handlers) {
-  let finger: { id: number; x: number; y: number; moving: boolean } | undefined;
-  let trail: { x: number; time: number }[] = [];
+  let finger: { id: number; x: number; y: number; axis?: Axis } | undefined;
+  let trail: { place: number; time: number }[] = [];
 
   const onDown = (event: PointerEvent) => {
     if (finger || !event.isPrimary || event.button) return;
     if (event.pointerType === "mouse" && (event.target as Element).closest("a, button")) return;
-    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
   const onMove = (event: PointerEvent) => {
     if (event.pointerId !== finger?.id) return;
     const { clientX: x, clientY: y } = event;
-    if (!finger.moving) {
+    if (!finger.axis) {
       const across = Math.abs(x - finger.x), along = Math.abs(y - finger.y);
       if (Math.max(across, along) < SLOP) return;
-      if (along > across || !start()) {
+      const axis = along > across ? "y" : "x";
+      if (!start(axis, event.pointerType)) {
         finger = undefined;
         return;
       }
-      finger.moving = true;
+      finger.axis = axis;
       finger.x = x; // from here on, so that nothing jumps
+      finger.y = y;
       trail = [];
       box.setPointerCapture(event.pointerId); // also keeps a link under the finger from opening
       box.dataset.held = "";
     }
-    trail = [...trail.filter(({ time }) => event.timeStamp - time < 90), { x, time: event.timeStamp }];
-    move(x - finger.x);
+    const place = finger.axis === "x" ? x : y;
+    trail = [...trail.filter(({ time }) => event.timeStamp - time < 90), { place, time: event.timeStamp }];
+    move(place - finger[finger.axis]);
   };
   const onUp = (event: PointerEvent) => {
     if (event.pointerId !== finger?.id) return;
-    const { moving } = finger;
+    const { axis } = finger;
     finger = undefined;
-    if (!moving) return;
+    if (!axis) return;
     delete box.dataset.held;
     const recent = trail.filter(({ time }) => event.timeStamp - time < 90);
     const [first] = recent, last = recent.at(-1);
     const time = last && first ? last.time - first.time : 0;
-    end(time > 0 ? ((last!.x - first.x) / time) * 1000 : 0);
+    end(time > 0 ? ((last!.place - first.place) / time) * 1000 : 0);
   };
 
   box.addEventListener("pointerdown", onDown);

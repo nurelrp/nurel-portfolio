@@ -16,6 +16,12 @@ export class Follower {
     this.value = value;
     this.speed = 0;
   }
+  /** Starts at once and stops softly, however slow the finger was. It never swings over the goal. */
+  launch(goal: number, speed: number) {
+    const gap = goal - this.value;
+    const most = this.stiffness * Math.abs(gap);
+    this.speed = Math.sign(gap) * clamp(speed * Math.sign(gap), most * 0.8, most);
+  }
   step(goal: number, seconds: number) {
     const w = this.stiffness;
     const gap = this.value - goal;
