@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Profile, Project } from "@/domain/portfolio";
 import { anchorOf, planShow } from "@/domain/show";
 
-type Props = { profile: Profile; projects: Project[] };
+type Props = { profile: Profile; projects: Project[]; others: Project[] };
 
 /** Letters that decide how large the title can be: capitals are wider. */
 const widest = (title: string) => Math.max(...title.split(" ").map((word) => word.length * (word === word.toUpperCase() ? 1.2 : 1)));
@@ -14,7 +14,7 @@ type StartPhone = typeof import("./phone/scene").startPhone;
 let startPhone: StartPhone | undefined;
 
 /** The first page: a 3D phone turns while scrolling and shows one project after another. */
-export function Showcase({ profile, projects }: Props) {
+export function Showcase({ profile, projects, others }: Props) {
   const root = useRef<HTMLElement>(null);
   const plan = planShow([0, ...projects.map(({ show }) => show.beats.length), 0]);
   const at = (stage: number) => `calc(${anchorOf(plan, stage)} * 100lvh)`;
@@ -77,9 +77,9 @@ export function Showcase({ profile, projects }: Props) {
           ))}
           <div className="scene wish">
             <div className="txt">
-              <h2>Нужно своё?</h2>
-              <p>Расскажите идею, а я сделаю приложение, сайт или игру.</p>
-              <div className="btns"><a className="btn" href="#msg">Написать</a></div>
+              <h2>И это не всё</h2>
+              <p>{others.map(({ title }) => title).join(", ")}.</p>
+              <div className="btns"><a className="btn" href="#more">Смотреть</a></div>
             </div>
           </div>
           <div className="show-phone" aria-hidden="true" />

@@ -17,17 +17,20 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Page() {
   const [whatsapp] = profile.contacts;
+  const main = projects.filter(({ featured }) => featured);
+  const others = projects.filter(({ featured }) => !featured);
   return (
     <>
       <Nav />
       <PageTransition>
       <main>
-        <Showcase profile={profile} projects={projects} />
-        {/* For print and for devices without 3D. */}
-        <noscript><style>{".show{height:auto!important}.show~.works{display:block}"}</style></noscript>
-        <section className="works">
-          <h2>Проекты</h2>
-          <ProjectGrid projects={projects} />
+        <Showcase profile={profile} projects={main} others={others} />
+        {/* The grid of all projects is for print and for devices without 3D. */}
+        <noscript><style>{".show{height:auto!important}.show~.works .main{display:grid}"}</style></noscript>
+        <section className="works" id="more">
+          <h2><span className="rest">Ещё проекты</span><span className="all">Проекты</span></h2>
+          <ProjectGrid projects={main} className="main" />
+          <ProjectGrid projects={others} />
         </section>
         <section id="offer">
           <LetterHeading>Что сделаю для вас</LetterHeading>

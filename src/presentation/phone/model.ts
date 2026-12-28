@@ -57,6 +57,17 @@ export function createPhone() {
 
   const glass = face(WIDTH - 0.075, HEIGHT - 0.075, RADIUS - 0.037);
   const display = new THREE.MeshBasicMaterial({ toneMapped: false });
+  // The next screen comes in from the right, as when a finger turns the page.
+  const swipe = { nextMap: { value: null as THREE.Texture | null }, swipe: { value: 0 } };
+  display.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, swipe);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform sampler2D nextMap;\nuniform float swipe;")
+      .replace("#include <map_fragment>", `
+        vec4 here = texture2D(map, vMapUv + vec2(swipe, 0.0));
+        vec4 there = texture2D(nextMap, vMapUv + vec2(swipe - 1.0, 0.0));
+        diffuseColor *= vMapUv.x + swipe < 1.0 ? here : there;`);
+  };
   put(new THREE.Mesh(glass, display), 0, 0, front + 0.002);
   const shine = new THREE.MeshPhysicalMaterial({ color: "#000", transparent: true, opacity: 0.1, roughness: 0.05, clearcoat: 1, blending: THREE.AdditiveBlending });
   put(new THREE.Mesh(glass, shine), 0, 0, front + 0.003);
@@ -82,7 +93,7 @@ export function createPhone() {
   // Side buttons.
   for (const [side, y, h] of [[1, 0.32, 0.26], [-1, 0.5, 0.15], [-1, 0.28, 0.15]]) put(slab(0.018, h, 0.009, 0.04, 0.004, metal), (side * WIDTH) / 2, y, 0);
 
-  return { phone, display };
+  return { phone, display, swipe };
 }
 
 /** Soft boxes around the phone: they are seen only as reflections. */

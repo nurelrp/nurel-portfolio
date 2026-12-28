@@ -96,6 +96,7 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
   const W = wide ? SCREEN.height : SCREEN.width;
   const H = wide ? SCREEN.width : SCREEN.height;
   const media = new Map<string, Media>();
+  const starts = new Map(beats.map(({ src, from = 0 }) => [src, from]));
   const edges = new Map<Media, [string, string]>();
   let drawn = "";
   let warmed = false;
@@ -159,7 +160,13 @@ export function projectScreen(canvas: HTMLCanvasElement, { beats, wide, fill }: 
     draw(_time, beat) {
       const index = Math.min(beats.length - 1, Math.floor(beat));
       const slide = soft(clamp((beat - index - 0.15) / 0.7));
+      for (const [src, item] of media) {
+        const from = starts.get(src) ?? 0;
+        // The video jumps over its loading screen, also when it starts again.
+        if (from && isVideo(item) && item.readyState && item.currentTime < from && !item.seeking) item.currentTime = from;
+      }
       const wanted = media.get(beats[index].src);
+      if (drawn && wanted && isVideo(wanted) && wanted.seeking) return false;
       // Until a video is loaded, another picture of the project stands in for it.
       const now = wanted && ready(wanted) ? wanted : [...media.values()].find(ready);
       const next = beats[index + 1] && media.get(beats[index + 1].src);

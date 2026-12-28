@@ -2,7 +2,7 @@
  * Scroll plan of the first page, measured in screen heights.
  * A stage stands still while its beats (screens of one project) change, then the phone turns to the next stage.
  */
-export const TURN = 0.8;
+export const TURN = 0.7;
 
 /** Scroll before the first and after the last screen of a project. */
 const REST = 0.08;

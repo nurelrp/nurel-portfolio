@@ -11,6 +11,9 @@ const FOV = 26;
 /** Height of the world that fits on the screen. */
 const VIEW = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
+/** An app comes in with a swipe on the screen, the phone stays in place. Before games it turns over. */
+const swiped = (from?: Show, to?: Show) => !!from && !from.wide && !!to?.app;
+
 /** The phone keeps turning a little while the screens of one project change. */
 const SWAY = 0.17;
 
@@ -40,7 +43,7 @@ function buildStage(stages: (Show | undefined)[], still: boolean) {
   const lights = [new THREE.DirectionalLight("#fff", 1.6), new THREE.DirectionalLight("#fff", 1.1)];
   lights[0].position.set(-3, -2, 2);
   lights[1].position.set(2.8, 1.8, -0.6);
-  const { phone, display } = createPhone();
+  const { phone, display, swipe } = createPhone();
   world.add(phone, ...lights);
 
   /** `opened`: how far the first flight of the phone is; `power`: brightness of its screen. */
@@ -53,7 +56,7 @@ function buildStage(stages: (Show | undefined)[], still: boolean) {
     const picture = own();
     return { map: createTexture(picture), screen: projectScreen(picture, show, still) };
   });
-  display.map = leopard.map;
+  display.map = swipe.nextMap.value = leopard.map;
 
   /** Prepares a screen before it is needed. */
   async function warm(index: number) {
@@ -66,7 +69,7 @@ function buildStage(stages: (Show | undefined)[], still: boolean) {
   }
   const ready = new Set<number>();
   void fetchFirstPictures(stages);
-  return { canvas, renderer, world, camera, lights, phone, display, state, screens, warm };
+  return { canvas, renderer, world, camera, lights, phone, display, swipe, state, screens, warm };
 }
 let stageOnce: ReturnType<typeof buildStage> | undefined;
 
@@ -82,7 +85,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   const name = box.querySelector<HTMLElement>(".name")!;
   const colors = stages.map((show) => ({ base: new THREE.Color((show ?? LIGHT).base), glow: new THREE.Color((show ?? LIGHT).glow) }));
 
-  const { canvas, renderer, world, camera, lights, phone, display, state, screens, warm } = (stageOnce ??= buildStage(stages, still));
+  const { canvas, renderer, world, camera, lights, phone, display, swipe, state, screens, warm } = (stageOnce ??= buildStage(stages, still));
   box.querySelector(".show-phone")!.append(canvas);
 
   let unit = 1, narrow = false, top = 0;
@@ -134,8 +137,9 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
   let shown = -1, started = 0, before = 0, frames = 0;
 
   function moveText(stage: number, next: number, turn: number, beat: number) {
+    const half = swiped(stages[stage], stages[next]) ? 0.5 : 0.46;
     scenes.forEach((scene, index) => {
-      const part = index === stage ? 1 - clamp(turn / 0.44) : index === next ? clamp((turn - 0.56) / 0.44) : 0;
+      const part = index === stage ? 1 - clamp(turn / half) : index === next ? clamp((turn - 1 + half) / half) : 0;
       const seen = soft(part);
       scene.style.visibility = seen > 0 ? "visible" : "hidden";
       scene.style.opacity = String(seen);
@@ -169,6 +173,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     const { stage, turn: raw, beat } = locate(plan, position);
     const next = Math.min(last, stage + 1);
     const turn = still ? Math.round(raw) : eager(raw);
+    const swipes = swiped(stages[stage], stages[next]);
     const from = pose(stage), to = pose(next);
     const at = (key: keyof Pose) => mix(from[key], to[key], turn);
     const lookX = still ? 0 : look.x.step(pointer.x, seconds);
@@ -178,9 +183,9 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
     const sway = still ? 0 : mix(inside, -1, turn) * SWAY;
     const enter = state.opened < 1 ? 1 - outExpo(clamp(age / 2.1)) : 0; // first show: the phone flies up and spins
 
-    phone.scale.setScalar((at("size") / PHONE_HEIGHT) * (1 - Math.sin(turn * Math.PI) * 0.13) * (1 - enter * 0.35));
+    phone.scale.setScalar((at("size") / PHONE_HEIGHT) * (1 - Math.sin(turn * Math.PI) * (swipes ? 0.05 : 0.13)) * (1 - enter * 0.35));
     phone.position.set(at("x") * VIEW * camera.aspect, (at("y") - enter * 1.05) * VIEW + Math.sin(time * 1.1) * 0.025 * idle, 0);
-    phone.rotation.set(at("turnX") + lookY * 0.09, at("turnY") + sway + (still ? 0 : turn * Math.PI * 2) + lookX * 0.16 - enter * Math.PI * 3, 0);
+    phone.rotation.set(at("turnX") + lookY * 0.09, at("turnY") + sway + (still ? 0 : swipes ? Math.sin(turn * Math.PI) * 0.3 : turn * Math.PI * 2) + lookX * 0.16 - enter * Math.PI * 3, 0);
     phone.rotateZ(at("turnZ") + Math.sin(time * 0.8) * 0.012 * idle);
 
     const visible = turn < 0.5 ? stage : next;
@@ -190,11 +195,20 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): ()
       screens[visible].screen.load();
       for (const near of [visible + 1, visible - 1, visible + 2]) warm(near);
       for (const other of screens) if (other.screen !== screen) other.screen.pause();
-      display.map = map;
       links.forEach((link, index) => (index + 1 === visible ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
     }
     screen.play();
     if (screen.draw(time, visible === stage ? beat : 0, { x: lookX, y: lookY })) map.needsUpdate = true;
+    swipe.swipe.value = 0;
+    if (swipes && turn > 0 && turn < 1 && !still) {
+      const other = visible === stage ? next : stage;
+      const side = screens[other];
+      side.screen.load();
+      if (side.screen.draw(time, other === stage ? beat : 0, { x: 0, y: 0 })) side.map.needsUpdate = true;
+      display.map = screens[stage].map;
+      swipe.nextMap.value = screens[next].map;
+      swipe.swipe.value = soft(turn);
+    } else display.map = map;
 
     base.lerpColors(colors[stage].base, colors[next].base, turn);
     glow.lerpColors(colors[stage].glow, colors[next].glow, turn);

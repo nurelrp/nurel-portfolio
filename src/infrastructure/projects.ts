@@ -3,6 +3,7 @@ import type { Project } from "@/domain/portfolio";
 export const projects: Project[] = [
   {
     id: "numo",
+    featured: true,
     title: "Numo",
     kind: "Игра",
     short: "Головоломка с цифрами: 150 уровней, марафон и задача дня. Можно установить на Android.",
@@ -37,6 +38,7 @@ export const projects: Project[] = [
   },
   {
     id: "moneta",
+    featured: true,
     title: "Moneta",
     kind: "Приложение",
     short: "Цели накоплений, учёт расходов и уроки по 2 минуты.",
@@ -56,16 +58,18 @@ export const projects: Project[] = [
       { src: "/projects/shots/moneta-1.webp", video: "/projects/video/moneta.mp4", caption: "Первый экран на телефоне", width: 722, height: 1300 },
     ],
     show: {
+      app: true,
       base: "#1c1a5c",
       glow: "#5a50ea",
       beats: [
-        { src: "/projects/video/moneta.mp4", text: "Цели накоплений, учёт расходов и уроки по 2 минуты." },
+        { src: "/projects/shots/moneta-1.webp", text: "Цели накоплений, учёт расходов и уроки по 2 минуты." },
         { src: "/projects/video/moneta.mp4", text: "Траты можно записать голосом. А перед покупкой приложение подскажет, укладывается ли она в план." },
       ],
     },
   },
   {
     id: "lingiraf",
+    featured: true,
     title: "Лингираф",
     kind: "Приложение",
     short: "Жираф Тилли учит пяти языкам, работает без интернета.",
@@ -83,19 +87,21 @@ export const projects: Project[] = [
       { title: "Что было трудно", text: "Проверять тексты на всех языках и сделать приложение не похожим на другие." },
     ],
     shots: [
-      { src: "/projects/shots/lingiraf-1.webp", video: "/projects/video/lingiraf.mp4", caption: "Выбор языка и первый урок", width: 722, height: 1300 },
+      { src: "/projects/shots/lingiraf-1.webp", video: "/projects/video/lingiraf.mp4", from: 1.7, caption: "Выбор языка и первый урок", width: 722, height: 1300 },
     ],
     show: {
+      app: true,
       base: "#0e4c70",
       glow: "#4fb4ea",
       beats: [
-        { src: "/projects/video/lingiraf.mp4", text: "Жираф Тилли учит пяти языкам, работает без интернета." },
-        { src: "/projects/video/lingiraf.mp4", text: "Верный ответ загорается зелёным, неверный красным, и сразу видно объяснение." },
+        { src: "/projects/shots/lingiraf-1.webp", text: "Жираф Тилли учит пяти языкам, работает без интернета." },
+        { src: "/projects/video/lingiraf.mp4", from: 1.7, text: "Верный ответ загорается зелёным, неверный красным, и сразу видно объяснение." },
       ],
     },
   },
   {
     id: "arithmetix",
+    featured: true,
     title: "Arithmetix",
     kind: "Приложение",
     short: "Сова Карэн учит считать в уме и на абакусе.",
@@ -118,6 +124,7 @@ export const projects: Project[] = [
       { src: "/projects/shots/arithmetix-1.webp", video: "/projects/video/arithmetix.mp4", caption: "Знакомство с Карэн на трёх языках", width: 722, height: 1300 },
     ],
     show: {
+      app: true,
       base: "#331a68",
       glow: "#8455f5",
       beats: [
@@ -128,6 +135,7 @@ export const projects: Project[] = [
   },
   {
     id: "nomad-battle",
+    featured: true,
     title: "Nomad Battle",
     kind: "Игра",
     short: "Игра по кыргызским эпосам: бои и книги-комиксы.",
