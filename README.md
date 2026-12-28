@@ -21,6 +21,8 @@ npm run dev
 npm test
 ```
 
+PDF для кнопки «Скачать CV»: поменял резюме или проекты, запусти `npm run build`, `npm run cv` и ещё раз `npm run build`.
+
 Telegram: скопируй `.env.example` в `.env.local`, нажми у бота «Старт»,
 запусти `PODKLYUCHIT-BOTA.bat`, скопируй ключ у @BotFather и перезапусти сайт.
 Таблица создаётся файлом из `supabase/migrations`.

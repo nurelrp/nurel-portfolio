@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { offer } from "@/infrastructure/offer";
 import { profile } from "@/infrastructure/profile";
 import { projects } from "@/infrastructure/projects";
@@ -11,6 +12,8 @@ import { Showcase } from "@/presentation/showcase";
 import { LetterHeading, Words } from "@/presentation/split-text";
 import { Leopard } from "@/presentation/leopard";
 import { deliverMessage } from "./actions";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Page() {
   const [whatsapp] = profile.contacts;
@@ -47,6 +50,8 @@ export default function Page() {
         </section>
         <section id="cv" className="cv">
           <LetterHeading>Резюме</LetterHeading>
+          {/* Made by `npm run cv` from the print look of this page. */}
+          <a className="btn" href="/cv.pdf" download="Nurel-Mamytov-CV.pdf">Скачать CV, PDF</a>
           <dl>
             {profile.resume.map(({ title, text }) => (
               <div className="row" key={title}>

@@ -9,8 +9,10 @@ type Props = { project: Project; next: Project };
 
 export function ProjectDetails({ project, next }: Props) {
   const { id, title, summary, tech, url, androidUrl, iphone, features, shots, video } = project;
+  // The page takes the colours of its project, the last link those of the next one.
+  const colours = { "--base": project.show.base, "--glow": project.show.glow, "--next": next.show.base, "--next-glow": next.show.glow } as CSSProperties;
   return (
-    <main>
+    <main className="project" style={colours}>
       <div className="about">
         <div>
           <Link className="back" href={`/#show-${id}`}>← Все проекты</Link>
@@ -40,7 +42,7 @@ export function ProjectDetails({ project, next }: Props) {
         </dl>
       </section>
       <section>
-        <h2>Как выглядит</h2>
+        <h2 className="shots-title">Как выглядит</h2>
         <ul className="shots">
           {shots.map((shot) => {
             const { src, video, caption, width, height } = shot;

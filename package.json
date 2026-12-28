@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "cv": "node scripts/make-cv.mjs",
     "telegram": "node scripts/connect-telegram.mjs",
     "telegram:key": "node scripts/setup-telegram.mjs",
     "limit": "node scripts/set-limit.mjs"

@@ -51,7 +51,6 @@ export function Showcase({ profile, projects }: Props) {
           <div className="scene intro">
             <div className="name">
               <p>{profile.role}</p>
-              {/* The last name is only for the printed CV. */}
               <h1><span>{profile.firstName}</span> <b>{profile.lastName}</b></h1>
             </div>
             <img className="show-logo" src="/logo.svg" alt="" width={300} height={300} loading="lazy" />
@@ -70,8 +69,8 @@ export function Showcase({ profile, projects }: Props) {
                 <h2 style={{ "--n": widest(title) } as CSSProperties}>{title}</h2>
                 <div className="beats">{show.beats.map(({ text }) => <p key={text}>{text}</p>)}</div>
                 <div className="btns">
-                  {url && <a className="btn o" href={url} target="_blank" rel="noopener">Открыть</a>}
-                  <Link className={url ? "btn l" : "btn o"} href={`/projects/${id}`}>Подробнее</Link>
+                  <Link className="btn o" href={`/projects/${id}`}>Подробнее <span aria-hidden="true">→</span></Link>
+                  {url && <a className="btn l" href={url} target="_blank" rel="noopener">Открыть</a>}
                 </div>
               </div>
             </article>
