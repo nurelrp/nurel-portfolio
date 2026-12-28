@@ -20,5 +20,5 @@ def svg(l,r,edge):
 light=half("",W,G,I,I,G,G)
 dark=half("",G,W,"#33445a",G,W,W).replace(p(EYE,G),p(EYE,I)).replace(f'r="10" fill="{W}"',f'r="10" fill="{G}"')
 out=sys.argv[1]
-for n,(a,b) in {"1-svetlyy":(light,light),"2-tyomnyy":(dark,dark),"3-dve-storony":(light,dark)}.items():
+for n,(a,b) in {"1-light":(light,light),"2-dark":(dark,dark),"3-two-sides":(light,dark)}.items():
     open(f"{out}/{n}.svg","w",encoding="utf8").write(svg(a,b,G))
