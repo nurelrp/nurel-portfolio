@@ -137,7 +137,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
 
   const goal = () => clamp((scrollY - top) / unit, 0, plan.total);
   resize();
-  const scroll = new Follower(goal(), 7.5);
+  const scroll = new Follower(goal(), 5.5);
   if (scroll.value > 0.2) state.opened = state.power = 1;
   const base = new THREE.Color(), glow = new THREE.Color();
   let shown = -1, started = 0, before = 0, frames = 0;
@@ -235,7 +235,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
       if (side.screen.draw(time, other === stage ? beat : 0, { x: 0, y: 0 })) side.map.needsUpdate = true;
       display.map = screens[stage].map;
       swipe.nextMap.value = screens[next].map;
-      swipe.swipe.value = soft(turn);
+      swipe.swipe.value = turn; // already eased: easing it twice makes a jerk in the middle
     } else display.map = map;
 
     base.lerpColors(colors[stage].base, colors[next].base, turn);
