@@ -8,6 +8,8 @@ import { calm, leopardScreen, pictureOf, projectScreen } from "./screens";
 const LIGHT = { base: "#2aa9ff", glow: "#9fe0ff" };
 const DISTANCE = 9;
 const FOV = 26;
+/** A move of the page in one frame, in screens, that only a link makes. */
+const LEAP = 0.7;
 /** Height of the world that fits on the screen. */
 const VIEW = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
@@ -150,6 +152,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
   const scroll = new Follower(goal(), 5.5);
   if (scroll.value > 0.2) state.opened = state.power = 1;
   const base = new THREE.Color(), glow = new THREE.Color();
+  let aim = scroll.value;
   let shown = -1, started = 0, before = 0, frames = 0;
   let diving: { start?: number; done: () => void } | undefined;
   const veil = box.querySelector<HTMLElement>(".show-veil")!;
@@ -185,9 +188,12 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
     if (state.opened < 1) state.opened = Math.min(1, age / 2.3);
     if (state.power < 1) state.power = state.opened >= 1 ? 1 : clamp((age - 0.95) / 0.35);
     // A new page gets its scroll position a moment later: go there at once, without running through all projects.
-    if (frames++ < 6) scroll.jump(goal());
+    // The same after a click on a link: no wheel or finger moves the page so far in one frame.
+    const target = goal();
+    if (frames++ < 6 || Math.abs(target - aim) > LEAP) scroll.jump(target);
+    aim = target;
 
-    const position = still ? goal() : scroll.step(goal(), seconds);
+    const position = still ? target : scroll.step(target, seconds);
     const { stage, turn: raw, beat } = locate(plan, position);
     const next = Math.min(last, stage + 1);
     const turn = still ? Math.round(raw) : eager(raw);

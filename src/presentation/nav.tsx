@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const SECTIONS = [
   { id: "work", label: "Проекты" },
   { id: "offer", label: "Услуги" },
-  { id: "cv", label: "CV" },
+  { id: "cv", label: "Резюме" },
   { id: "msg", label: "Написать" },
 ];
 
