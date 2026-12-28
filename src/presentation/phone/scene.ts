@@ -76,6 +76,10 @@ let stageOnce: ReturnType<typeof buildStage> | undefined;
 /** `dive`: the phone flies at the viewer until its screen fills the window, then `done` is called. */
 export type PhoneRun = { stop(): void; dive(done: () => void): void };
 
+/** On a narrow screen: the bottom of the menu and the space around the phone, in pixels. */
+const NAV = 66;
+const GAP = 14;
+
 /** Seconds of the flight into a project. */
 const DIVE = 0.8;
 
@@ -95,11 +99,14 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
   box.querySelector(".show-phone")!.append(canvas);
 
   let unit = 1, narrow = false, top = 0;
+  /** Where the text of every stage starts, in pixels from the top. */
+  let texts: number[] = [];
   function resize() {
     const { clientWidth: width, clientHeight: height } = box;
     unit = height;
     top = root.getBoundingClientRect().top + scrollY;
     narrow = width <= 820 && height > 560;
+    texts = scenes.map((scene) => (scene.firstElementChild as HTMLElement).offsetTop);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -113,8 +120,11 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
     const edge = index === 0 || index === last;
     const side = Math.PI / 2;
     if (narrow) {
-      const size = wide ? width * 0.9 : Math.min(VIEW * 0.49, width * 1.5);
-      return { x: 0, y: wide ? 0.15 : 0.115, size, turnX: 0.06, turnY: wide ? 0.16 : -0.3, turnZ: wide ? side : 0.05 };
+      // Between the menu and the text. The panels of a phone browser hide a part of the screen, so the place is measured.
+      const from = NAV + GAP, to = texts[index] - GAP;
+      const free = (VIEW * (to - from)) / unit;
+      const size = wide ? Math.min(width * 0.8, free * 1.8) : Math.min(free * 0.94, VIEW * 0.56, width * 1.5);
+      return { x: 0, y: 0.5 - (from + to) / 2 / unit, size, turnX: 0.06, turnY: wide ? 0.16 : -0.3, turnZ: wide ? side : 0.05 };
     }
     const size = wide ? Math.min(width * 0.4, VIEW * 1.1) : VIEW * (edge ? 0.72 : 0.78);
     return {
@@ -263,6 +273,7 @@ export function startPhone(root: HTMLElement, shows: Show[], plan: ShowPlan): Ph
   frame(performance.now()); // the phone is in place before the page is shown
   const sizes = new ResizeObserver(resize);
   sizes.observe(box);
+  for (const scene of scenes) sizes.observe(scene.firstElementChild!);
   addEventListener("pointermove", onPointer, { passive: true });
 
   const dive = (done: () => void) => {
